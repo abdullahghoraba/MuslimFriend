@@ -1559,7 +1559,17 @@
     "wsHeard": "Sizin okuyuşunuz",
     "wsSkipped": "Bu kelimeyi atladınız",
     "wsPrev": "Önceki hata",
-    "wsNext": "Sonraki hata"
+    "wsNext": "Sonraki hata",
+    "forgot": "Unuttum",
+    "forgotTitle": "Unutuldu",
+    "forgot_next": "Ayetin devamı",
+    "forgot_start": "Ayetin başı",
+    "forgot_whole": "Ayet",
+    "forgotCounts": "Burada gösterilen, puanında unutulmuş sayılır. Oku ve devam et.",
+    "forgotNextWord": "Sonraki kelime",
+    "forgotWholeAyah": "Ayetin tamamı",
+    "forgotWord": "Unutuldu, sana gösterildi",
+    "wsForgot": "Burayı unuttun ve sana gösterildi; hata sayılır"
   },
   "ruqyah": {
     "title": "Rukye",

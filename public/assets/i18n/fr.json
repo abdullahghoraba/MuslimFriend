@@ -1559,7 +1559,17 @@
     "wsHeard": "Votre lecture",
     "wsSkipped": "Vous avez omis ce mot",
     "wsPrev": "Erreur précédente",
-    "wsNext": "Erreur suivante"
+    "wsNext": "Erreur suivante",
+    "forgot": "J’ai oublié",
+    "forgotTitle": "Oublié",
+    "forgot_next": "Suite du verset",
+    "forgot_start": "Début du verset",
+    "forgot_whole": "Verset",
+    "forgotCounts": "Ce qui est affiché ici compte comme oublié dans votre score. Lisez-le et continuez.",
+    "forgotNextWord": "Mot suivant",
+    "forgotWholeAyah": "Verset entier",
+    "forgotWord": "Oublié, il vous a été montré",
+    "wsForgot": "Vous l’avez oublié et il vous a été montré ; cela compte comme une erreur"
   },
   "ruqyah": {
     "title": "Roqya",

@@ -1559,7 +1559,17 @@
     "wsHeard": "Sizning tilovatingiz",
     "wsSkipped": "Bu soʻzni tashlab ketdingiz",
     "wsPrev": "Oldingi xato",
-    "wsNext": "Keyingi xato"
+    "wsNext": "Keyingi xato",
+    "forgot": "Unutdim",
+    "forgotTitle": "Unutilgan",
+    "forgot_next": "Oyatning davomi",
+    "forgot_start": "Oyatning boshi",
+    "forgot_whole": "Oyat",
+    "forgotCounts": "Bu yerda ko‘rsatilgan narsa natijangizda unutilgan deb hisoblanadi. O‘qing va davom eting.",
+    "forgotNextWord": "Keyingi so‘z",
+    "forgotWholeAyah": "Butun oyat",
+    "forgotWord": "Unutilgan, sizga ko‘rsatildi",
+    "wsForgot": "Buni unutdingiz va sizga ko‘rsatildi; xato hisoblanadi"
   },
   "ruqyah": {
     "title": "Shar'iy ruqya",

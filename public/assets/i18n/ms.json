@@ -1559,7 +1559,17 @@
     "wsHeard": "Bacaan anda",
     "wsSkipped": "Anda tertinggal perkataan ini",
     "wsPrev": "Kesilapan sebelumnya",
-    "wsNext": "Kesilapan seterusnya"
+    "wsNext": "Kesilapan seterusnya",
+    "forgot": "Saya terlupa",
+    "forgotTitle": "Terlupa",
+    "forgot_next": "Sambungan ayat",
+    "forgot_start": "Permulaan ayat",
+    "forgot_whole": "Ayat",
+    "forgotCounts": "Apa yang dipaparkan di sini dikira sebagai terlupa dalam skor anda. Bacalah dan teruskan.",
+    "forgotNextWord": "Perkataan seterusnya",
+    "forgotWholeAyah": "Seluruh ayat",
+    "forgotWord": "Terlupa, ditunjukkan kepada anda",
+    "wsForgot": "Anda terlupa bahagian ini dan ia ditunjukkan kepada anda; dikira sebagai kesilapan"
   },
   "ruqyah": {
     "title": "Ruqyah",

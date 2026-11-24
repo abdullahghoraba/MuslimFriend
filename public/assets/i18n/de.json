@@ -1559,7 +1559,17 @@
     "wsHeard": "Deine Rezitation",
     "wsSkipped": "Du hast dieses Wort ausgelassen",
     "wsPrev": "Vorheriger Fehler",
-    "wsNext": "Nächster Fehler"
+    "wsNext": "Nächster Fehler",
+    "forgot": "Vergessen",
+    "forgotTitle": "Vergessen",
+    "forgot_next": "Rest der Aya",
+    "forgot_start": "Anfang der Aya",
+    "forgot_whole": "Aya",
+    "forgotCounts": "Was hier gezeigt wird, zählt in deinem Ergebnis als vergessen. Lies es und mach weiter.",
+    "forgotNextWord": "Nächstes Wort",
+    "forgotWholeAyah": "Ganze Aya",
+    "forgotWord": "Vergessen, dir gezeigt",
+    "wsForgot": "Du hast das vergessen und es wurde dir gezeigt; es zählt als Fehler"
   },
   "ruqyah": {
     "title": "Ruqya",

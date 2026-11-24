@@ -1559,7 +1559,17 @@
     "wsHeard": "You said",
     "wsSkipped": "You left this word out",
     "wsPrev": "Previous mistake",
-    "wsNext": "Next mistake"
+    "wsNext": "Next mistake",
+    "forgot": "I forgot",
+    "forgotTitle": "Forgotten",
+    "forgot_next": "Rest of ayah",
+    "forgot_start": "Start of ayah",
+    "forgot_whole": "Ayah",
+    "forgotCounts": "What is shown here counts as forgotten in your score. Read it and go on.",
+    "forgotNextWord": "Next word",
+    "forgotWholeAyah": "Whole ayah",
+    "forgotWord": "Forgotten, shown to you",
+    "wsForgot": "You forgot this and it was shown to you; it counts as a mistake"
   },
   "ruqyah": {
     "title": "Ruqyah",

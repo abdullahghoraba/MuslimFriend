@@ -11,7 +11,7 @@ export interface TasmeeSession {
   /** Correct share of the words recited, 0..1. */
   score: number;
   words: number;
-  mistakes: { aya: number; word: string; heard?: string; kind: 'wrong' | 'skipped' }[];
+  mistakes: { aya: number; word: string; heard?: string; kind: 'wrong' | 'skipped' | 'forgot' }[];
 }
 
 /** 'phone': Google's (or the phone's) recogniser; 'offline': the Quran-trained model on the phone (quran-speech.ts). */

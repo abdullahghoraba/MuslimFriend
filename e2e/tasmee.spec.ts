@@ -207,6 +207,36 @@ test('tasmee stops at a skipped ayah and shows the right words', async () => {
   await browser.close();
 });
 
+test('a reader who forgot is shown the ayah, and it counts as forgotten', async () => {
+  const { browser, page } = await openTasmee(WAV);
+  await page.getByRole('button', { name: ar.tasmee.start }).click();
+  // Stuck at the start: «نسيت» shows the first word of ayah 1, then the whole ayah.
+  await page.getByRole('button', { name: ar.tasmee.forgot }).click();
+  const card = page.locator('.forgot-card');
+  await expect(card).toBeVisible();
+  await expect(card.locator('.fc-where')).toContainText(ar.tasmee.forgot_start);
+  expect((await card.locator('.fc-text').innerText()).trim().split(/\s+/)).toHaveLength(1);
+  await card.getByRole('button', { name: ar.tasmee.forgotWholeAyah }).click();
+  expect((await card.locator('.fc-text').innerText()).trim().split(/\s+/)).toHaveLength(4);
+  await expect(card.getByRole('button', { name: ar.tasmee.forgotWholeAyah })).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/tasmee-forgot-card.png' });
+  // The words shown stay shown, marked as forgotten; the card goes once the reader has recited past them.
+  await expect(page.locator('.recital .w.forgot')).toHaveCount(4);
+  await expect(card).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.locator('.summary .score')).toBeVisible({ timeout: 90_000 });
+  await page.screenshot({ path: 'test-results/tasmee-forgot-summary.png', fullPage: true });
+  // One place to review (the ayah), its 4 words counted: 25 of al-Fatihah's 29 words.
+  await expect(page.locator('.mistake small.forgot')).toHaveCount(1);
+  const pct = Number((await page.locator('.summary .score').textContent())!.replace('%', ''));
+  console.log('forgot: score', pct);
+  expect(pct).toBeLessThanOrEqual(87);
+  expect(pct).toBeGreaterThanOrEqual(80);
+  // A tap on a forgotten word says so.
+  await page.locator('.recital .w.forgot').first().click();
+  await expect(page.locator('.word-sheet')).toContainText(ar.tasmee.wsForgot);
+  await browser.close();
+});
+
 // The whole chain on the real tajweed server: microphone -> offline words -> phrases cut at the pauses -> the
 // server -> the mistakes shown and counted.
 for (const [name, wav, expectMistakes, range] of [

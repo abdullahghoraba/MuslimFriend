@@ -233,3 +233,50 @@ ion-progress-bar.top { position: sticky; top: 0; z-index: 2; border-radius: 4px;
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* «I forgot» (memorisation mode): words shown on request, counted as forgotten; indigo, apart from the other marks. */
+:host { --forgot: #4f58b8; }
+:host-context(.ion-palette-dark) { --forgot: #a3aaf0; }
+.recital .w.forgot {
+  color: var(--forgot);
+  background: color-mix(in srgb, var(--forgot) 13%, transparent);
+  text-decoration: underline dashed var(--forgot);
+  text-underline-offset: 7px;
+  cursor: pointer;
+}
+.controls .forgot-btn { --color: var(--forgot); --border-color: color-mix(in srgb, var(--forgot) 60%, transparent); }
+.mistake small.forgot { color: var(--forgot); font-weight: 600; }
+
+// Where to go on: the word (or ayah) forgotten, big, with how to see more; it goes once recited past.
+.forgot-card {
+  --c: var(--forgot);
+  padding: 10px 14px 14px;
+  border-color: color-mix(in srgb, var(--c) 45%, var(--app-border));
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 9%, var(--app-surface)), var(--app-surface));
+  animation: sheet-up 0.2s ease-out;
+  .fc-top { display: flex; align-items: center; gap: 8px; }
+  .fc-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: var(--c); color: var(--app-surface); font-size: 0.8rem; font-weight: 700;
+  }
+  .fc-where { color: var(--app-muted); font-family: 'Amiri', serif; font-size: 0.95rem; }
+  .fc-x {
+    margin-inline-start: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; display: grid; place-items: center;
+    background: none; color: var(--app-muted); font-size: 1.3rem;
+  }
+  .fc-text {
+    font-family: 'AmiriQuran', serif; font-size: 1.9rem; line-height: 2.1; text-align: center; color: var(--c);
+    margin: 4px 0 2px; max-height: 36vh; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .fc-note { text-align: center; color: var(--app-muted); font-size: 0.8rem; line-height: 1.5; margin: 0 0 10px; }
+  .fc-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .fc-more {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent);
+    color: var(--c); font: inherit; font-size: 0.9rem; font-weight: 600;
+  }
+}
+.word-sheet {
+  .ws-word.fg { color: var(--forgot); }
+  .ws-card.fg { --c: var(--forgot); }
+}

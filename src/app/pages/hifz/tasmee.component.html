@@ -67,7 +67,7 @@
       }
       @for (w of words(); track $index; let i = $index) {
         @let r = results()[i];
-        <span class="w" [attr.data-i]="i" (click)="tapWord(i)" [class]="'w ' + (r?.status ?? 'pending')" [class.next]="i === position() && state() === 'listening'" [class.corrected]="!!r?.corrected" [class.tajweed]="tajweedIssues().has(i)"
+        <span class="w" [attr.data-i]="i" (click)="tapWord(i)" [class]="'w ' + (r?.status ?? 'pending')" [class.forgot]="forgotten().has(i)" [class.next]="i === position() && state() === 'listening'" [class.corrected]="!!r?.corrected" [class.tajweed]="tajweedIssues().has(i)"
               [class.hidden]="!shown(i)" [attr.title]="r?.heard ? ('tasmee.heard' | translate: { word: r.heard }) : null">{{ shown(i) ? w.text : '' }}@if (r?.status === 'wrong' && r?.heard) {<small class="heard">{{ r.heard }}</small>}@if (shown(i) && tajweedIssues().get(i); as errs) {<small class="tj-above">{{ tajweedShort(errs) }}</small>}</span>
         @if (w.end) { <span class="num">﴿{{ ayahNumber(w.ref.aya) }}﴾</span> }
         {{ ' ' }}
@@ -100,14 +100,35 @@
       </section>
     }
 
+    <!-- «I forgot»: where to go on, counted as forgotten; it goes once the reader has recited past it. -->
+    @if (promptInfo(); as p) {
+      <section class="card forgot-card" role="status" aria-live="polite">
+        <header class="fc-top">
+          <span class="fc-badge"><ion-icon name="bulb-outline" aria-hidden="true" />{{ 'tasmee.forgotTitle' | translate }}</span>
+          <span class="fc-where">{{ ('tasmee.forgot_' + p.kind) | translate }} ﴿{{ p.ayat }}﴾</span>
+          <button type="button" class="fc-x" (click)="prompt.set(null)" [attr.aria-label]="'common.close' | translate"><ion-icon name="close-outline" aria-hidden="true" /></button>
+        </header>
+        <p class="fc-text" lang="ar" dir="rtl">{{ p.text }}</p>
+        <p class="fc-note">{{ 'tasmee.forgotCounts' | translate }}</p>
+        <div class="fc-actions">
+          @if (p.next) {
+            <button type="button" class="fc-more" (click)="forgot()"><ion-icon name="add-outline" aria-hidden="true" />{{ 'tasmee.forgotNextWord' | translate }}</button>
+          }
+          @if (p.more) {
+            <button type="button" class="fc-more" (click)="forgotAyah()"><ion-icon name="eye-outline" aria-hidden="true" />{{ 'tasmee.forgotWholeAyah' | translate }}</button>
+          }
+        </div>
+      </section>
+    }
+
     <!-- Controls (the correction card has its own while it is shown) -->
     @if (!correction()) {
     <section class="controls">
       @if (state() === 'listening') {
         <ion-button color="medium" fill="outline" (click)="stop()"><ion-icon slot="start" name="pause" aria-hidden="true" />{{ 'studio.pause' | translate }}</ion-button>
         @if (tasmee.prefs().hideText) {
-          <!-- Stuck: the next word, for a moment. -->
-          <ion-button color="medium" fill="outline" (click)="hint()"><ion-icon slot="start" name="bulb-outline" aria-hidden="true" />{{ 'tasmee.hint' | translate }}</ion-button>
+          <!-- Stuck: the word to say next is shown (and counted as forgotten). -->
+          <ion-button class="forgot-btn" fill="outline" (click)="forgot()"><ion-icon slot="start" name="bulb-outline" aria-hidden="true" />{{ 'tasmee.forgot' | translate }}</ion-button>
         }
         <ion-button (click)="finish()"><ion-icon slot="start" name="checkmark-done-outline" aria-hidden="true" />{{ 'tasmee.finish' | translate }}</ion-button>
       } @else if (state() === 'stopped') {
@@ -141,8 +162,8 @@
             <div class="mistake">
               <span class="where">{{ ayahNumber(m.w.ref.aya) }}</span>
               <span class="body" lang="ar" dir="rtl">
-                <strong>{{ m.w.text }}</strong>
-                <small>{{ m.r.status === 'skipped' ? ('tasmee.skipped' | translate) : ('tasmee.heard' | translate: { word: m.r.heard ?? '' }) }}</small>
+                <strong>{{ m.text }}</strong>
+                <small [class.forgot]="m.r.status === 'forgot'">{{ m.r.status === 'forgot' ? ('tasmee.forgotWord' | translate) : m.r.status === 'skipped' ? ('tasmee.skipped' | translate) : ('tasmee.heard' | translate: { word: m.r.heard ?? '' }) }}</small>
               </span>
               <button type="button" class="icon" (click)="listen(m.w.ref)" [attr.aria-label]="'mushaf.listen' | translate"><ion-icon name="play" aria-hidden="true" /></button>
               <button type="button" class="icon" (click)="openInMushaf(m.w.ref)" [attr.aria-label]="'editions.openInMushaf' | translate"><ion-icon name="book-outline" aria-hidden="true" /></button>
@@ -257,9 +278,13 @@
           <button type="button" class="ws-x" (click)="openWord.set(null)" [attr.aria-label]="'common.close' | translate"><ion-icon name="close-outline" aria-hidden="true" /></button>
         </header>
 
-        <div class="ws-word" lang="ar" dir="rtl" [class.bad]="r?.status === 'wrong'" [class.left]="r?.status === 'skipped'">{{ w.text }}</div>
+        <div class="ws-word" lang="ar" dir="rtl" [class.bad]="r?.status === 'wrong'" [class.left]="r?.status === 'skipped'" [class.fg]="forgotten().has(i)">{{ w.text }}</div>
 
-        @if (r?.status === 'wrong') {
+        @if (forgotten().has(i)) {
+          <div class="ws-card fg">
+            <div class="ws-label"><span class="dot"></span>{{ 'tasmee.wsForgot' | translate }}</div>
+          </div>
+        } @else if (r?.status === 'wrong') {
           <div class="ws-card bad">
             <div class="ws-label"><span class="dot"></span>{{ 'tasmee.wsWrongWord' | translate }}</div>
             <div class="ws-compare" lang="ar" dir="rtl">

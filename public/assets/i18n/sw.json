@@ -1559,7 +1559,17 @@
     "wsHeard": "Usomaji wako",
     "wsSkipped": "Uliacha neno hili",
     "wsPrev": "Kosa lililotangulia",
-    "wsNext": "Kosa linalofuata"
+    "wsNext": "Kosa linalofuata",
+    "forgot": "Nimesahau",
+    "forgotTitle": "Imesahauliwa",
+    "forgot_next": "Sehemu iliyobaki ya aya",
+    "forgot_start": "Mwanzo wa aya",
+    "forgot_whole": "Aya",
+    "forgotCounts": "Kinachoonyeshwa hapa kinahesabiwa kama kusahau katika alama zako. Kisome kisha uendelee.",
+    "forgotNextWord": "Neno linalofuata",
+    "forgotWholeAyah": "Aya nzima",
+    "forgotWord": "Ulisahau, ukaonyeshwa",
+    "wsForgot": "Ulisahau hapa na ukaonyeshwa; inahesabiwa kama kosa"
   },
   "ruqyah": {
     "title": "Ruqya ya kisheria",

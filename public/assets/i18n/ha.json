@@ -1559,7 +1559,17 @@
     "wsHeard": "Karatunku",
     "wsSkipped": "Kun tsallake wannan kalma",
     "wsPrev": "Kuskuren baya",
-    "wsNext": "Kuskure na gaba"
+    "wsNext": "Kuskure na gaba",
+    "forgot": "Na manta",
+    "forgotTitle": "An manta",
+    "forgot_next": "Ragowar aya",
+    "forgot_start": "Farkon aya",
+    "forgot_whole": "Aya",
+    "forgotCounts": "Abin da aka nuna a nan ana ƙirga shi a matsayin mantuwa a makinka. Karanta shi ka ci gaba.",
+    "forgotNextWord": "Kalma ta gaba",
+    "forgotWholeAyah": "Dukan aya",
+    "forgotWord": "An manta, an nuna maka",
+    "wsForgot": "Ka manta da wannan kuma an nuna maka; ana ƙirga shi a matsayin kuskure"
   },
   "ruqyah": {
     "title": "Ruƙiyya ta shari'a",

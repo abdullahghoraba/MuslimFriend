@@ -8,6 +8,7 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HeardSource, WordResult, alignRecitation, alignWithCost, bestAlternative, heardWords, rescue, score, similarity, wordKey } from '../../core/tasmee/align';
 import { forcedGap, modelLetters } from '../../core/tasmee/ctc-score';
+import { ayahEnd, forgetSpan, markForgotten } from '../../core/tasmee/forgot';
 import { TasmeeCheck, TasmeeEngine, TasmeeService, dropOpenings } from '../../core/tasmee/tasmee.service';
 import { QuranSpeech } from '../../core/tasmee/quran-speech';
 import { TajweedError, TajweedPart, TajweedPrefs, TajweedReply, TajweedService, leftOut, pauseArtifact, unsureFinding, quietestIn, silenceIn, splitAtPauses, voicedEdge, weakFinding } from '../../core/tasmee/tajweed.service';
@@ -181,10 +182,13 @@ export class TasmeeComponent implements OnInit, OnDestroy {
   private readonly aligned = computed<WordResult[]>(() => this.resultsOf(true));
   /** Words the recogniser wrote but the tajweed server found not said at all (see leftOut). */
   readonly omitted = signal<Set<number>>(new Set());
-  /** What is shown: the words heard, with those the tajweed check found left out. */
+  /** What is shown: the words heard, with those the tajweed check found left out, and those the reader forgot. */
   readonly results = computed<WordResult[]>(() => {
     const omitted = this.omitted();
-    return this.aligned().map((r, i) => (omitted.has(i) && r.status !== 'skipped' ? { ...r, status: 'skipped' as const } : r));
+    return markForgotten(
+      this.aligned().map((r, i) => (omitted.has(i) && r.status !== 'skipped' ? { ...r, status: 'skipped' as const } : r)),
+      this.forgotten(),
+    );
   });
   /** What mistakes are announced from: the finished phrases only. */
   private readonly confirmed = computed<WordResult[]>(() => this.resultsOf(false));
@@ -201,11 +205,20 @@ export class TasmeeComponent implements OnInit, OnDestroy {
    * to recite, and the controls stay at the bottom, instead of one page several screens tall.
    */
   readonly long = computed(() => this.words().length > 120);
-  readonly mistakes = computed(() =>
-    this.results()
-      .map((r, i) => ({ r, w: this.words()[i], i }))
-      .filter((x) => x.r.status === 'wrong' || x.r.status === 'skipped'),
-  );
+  /** The places to review: each wrong or skipped word, and each run of words forgotten in one ayah (one place). */
+  readonly mistakes = computed(() => {
+    const words = this.words();
+    const out: { r: WordResult; w: Word; i: number; last: number; text: string }[] = [];
+    this.results().forEach((r, i) => {
+      if (r.status !== 'wrong' && r.status !== 'skipped' && r.status !== 'forgot') return;
+      const prev = out[out.length - 1];
+      if (r.status === 'forgot' && prev?.r.status === 'forgot' && prev.last === i - 1 && prev.w.ref.aya === words[i].ref.aya) {
+        prev.last = i;
+        prev.text += ' ' + words[i].text;
+      } else out.push({ r, w: words[i], i, last: i, text: words[i].text });
+    });
+    return out;
+  });
   /**
    * The score: the words, and when the reader chose to be checked on harakat (or harakat and tajweed), a word said
    * right but with such a mistake counts as a mistake too.
@@ -405,7 +418,8 @@ export class TasmeeComponent implements OnInit, OnDestroy {
     await this.stop();
     // Let the last phrases come back from the offline recogniser (up to ~10 s).
     for (let i = 0; i < 50 && engine instanceof QuranSpeech && engine.busy; i++) await new Promise((r) => setTimeout(r, 200));
-    const reached = this.position();
+    // Words shown to the reader who forgot them were reached, even if not recited after.
+    const reached = Math.max(this.position(), ...[...this.forgotten()].map((k) => k + 1));
     this.reachedAt.set(Math.max(reached, 1));
     this.state.set('done');
     const r = this.results().slice(0, Math.max(reached, 1));
@@ -418,7 +432,7 @@ export class TasmeeComponent implements OnInit, OnDestroy {
       words: r.length,
       mistakes: this.mistakes()
         .filter((m) => m.i < reached)
-        .map((m) => ({ aya: m.w.ref.aya, word: m.w.text, heard: m.r.heard, kind: m.r.status as 'wrong' | 'skipped' })),
+        .map((m) => ({ aya: m.w.ref.aya, word: m.text, heard: m.r.heard, kind: m.r.status as 'wrong' | 'skipped' | 'forgot' })),
     });
     // Checked on harakat (or harakat and tajweed): what was not checked while reciting is checked now.
     if (this.checkOn() && !this.checkMissing()) void this.checkTajweed();
@@ -437,6 +451,8 @@ export class TasmeeComponent implements OnInit, OnDestroy {
     this.finals.set([]);
     this.partial.set('');
     this.correction.set(null);
+    this.forgotten.set(new Set());
+    this.prompt.set(null);
     this.notified.clear();
     if (this.state() !== 'listening') this.state.set('idle');
   }
@@ -759,8 +775,8 @@ export class TasmeeComponent implements OnInit, OnDestroy {
     if (!this.tasmee.prefs().hideText) return true;
     // Before starting, the ayat chosen are shown (to look at them once more); they hide when the reciting starts.
     if (this.state() === 'idle') return true;
-    // A hint: the next word, for a moment.
-    if (i === this.peek()) return true;
+    // Forgotten and shown on request: it stays shown (marked as forgotten).
+    if (this.forgotten().has(i)) return true;
     // Finished: what was recited is shown (to see the mistakes), not the ayat after where the reader stopped.
     if (this.state() === 'done') return i < this.reachedAt();
     const results = this.results();
@@ -777,15 +793,64 @@ export class TasmeeComponent implements OnInit, OnDestroy {
     return run >= 4;
   }
 
-  /** A hint asked for while reciting from memory: the word to say next, shown for a moment. */
-  readonly peek = signal<number | null>(null);
-  private peekTimer?: ReturnType<typeof setTimeout>;
+  /** Words shown because the reader, reciting from memory, said they forgot them: they count as mistakes. */
+  readonly forgotten = signal<ReadonlySet<number>>(new Set());
+  /** The «I forgot» card: the words it shows (indexes in words()). */
+  readonly prompt = signal<{ from: number; to: number } | null>(null);
+  readonly promptInfo = computed(() => {
+    const p = this.prompt();
+    const words = this.words();
+    if (!p || !words[p.from] || !words[p.to]) return null;
+    const first = words[p.from];
+    const last = words[p.to];
+    return {
+      text: words.slice(p.from, p.to + 1).map((w) => w.text).join(' '),
+      ayat: first.ref.aya === last.ref.aya ? this.ayahNumber(first.ref.aya) : `${this.ayahNumber(first.ref.aya)}–${this.ayahNumber(last.ref.aya)}`,
+      // What it shows: a whole ayah, an ayah's first word(s), or words from inside one.
+      kind: first.n === 0 && last.end ? 'whole' : first.n === 0 ? 'start' : 'next',
+      // The rest of the ayah can still be shown.
+      more: !last.end,
+      // A word after it in the range (the last word has none to show).
+      next: p.to < words.length - 1,
+      count: p.to - p.from + 1,
+    };
+  });
 
-  hint(): void {
-    clearTimeout(this.peekTimer);
-    this.peek.set(this.position());
-    this.peekTimer = setTimeout(() => this.peek.set(null), 2500);
+  /**
+   * «نسيت»: the word to recite next is shown (asked again: the one after it, the card growing word by word), and
+   * counted as forgotten. The reader goes on reciting: the card goes once they have recited past it.
+   */
+  forgot(): void {
+    const words = this.words();
+    const span = forgetSpan(words.map((w) => w.ref.aya), this.position(), this.forgotten());
+    if (!span) return;
+    const p = this.prompt();
+    this.reveal(p && span.from === p.to + 1 ? p.from : span.from, span.to);
   }
+
+  /** The card's «the whole ayah»: the rest of the ayah of its last word. */
+  forgotAyah(): void {
+    const p = this.prompt();
+    if (p) this.reveal(p.from, ayahEnd(this.words().map((w) => w.ref.aya), p.to));
+  }
+
+  private reveal(from: number, to: number): void {
+    const f = new Set(this.forgotten());
+    for (let k = from; k <= to; k++) {
+      f.add(k);
+      // Not announced again as a mistake (stop-on-mistake) if the reader goes on without reciting it.
+      this.notified.add(k);
+    }
+    this.forgotten.set(f);
+    this.prompt.set({ from, to });
+    this.haptics.tap();
+  }
+
+  /** The card goes once the reader has recited past what it shows, or the tasmee' ended. */
+  private readonly promptDone = effect(() => {
+    const p = this.prompt();
+    if (p && (this.position() > p.to || this.state() === 'done' || this.state() === 'idle')) untracked(() => this.prompt.set(null));
+  });
 
   /** The word whose mistake is shown in the sheet (tapped in the ayat). */
   readonly openWord = signal<number | null>(null);
@@ -797,7 +862,7 @@ export class TasmeeComponent implements OnInit, OnDestroy {
 
   private hasMistake(i: number): boolean {
     const status = this.results()[i]?.status;
-    const issue = status === 'wrong' || status === 'skipped' || this.tajweedIssues().has(i);
+    const issue = status === 'wrong' || status === 'skipped' || status === 'forgot' || this.forgotten().has(i) || this.tajweedIssues().has(i);
     return issue && (this.shown(i) || this.state() === 'done');
   }
 

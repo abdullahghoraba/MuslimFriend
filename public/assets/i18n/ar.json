@@ -1559,7 +1559,17 @@
     "wsHeard": "في تلاوتك",
     "wsSkipped": "تركتَ هذه الكلمة",
     "wsPrev": "الخطأ السابق",
-    "wsNext": "الخطأ التالي"
+    "wsNext": "الخطأ التالي",
+    "forgot": "نسيت",
+    "forgotTitle": "نسيت",
+    "forgot_next": "تكملة الآية",
+    "forgot_start": "بداية الآية",
+    "forgot_whole": "الآية",
+    "forgotCounts": "يُحسب ما يظهر هنا نسيانًا في نتيجتك. اقرأه وتابع.",
+    "forgotNextWord": "الكلمة التالية",
+    "forgotWholeAyah": "الآية كاملة",
+    "forgotWord": "نسيتَها فذُكِّرتَ بها",
+    "wsForgot": "نسيتَ هذا الموضع فأُظهر لك، ويُحسب خطأً"
   },
   "ruqyah": {
     "title": "الرقية الشرعية",

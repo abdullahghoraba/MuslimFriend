@@ -1559,7 +1559,17 @@
     "wsHeard": "Sua recitação",
     "wsSkipped": "Você omitiu esta palavra",
     "wsPrev": "Erro anterior",
-    "wsNext": "Próximo erro"
+    "wsNext": "Próximo erro",
+    "forgot": "Esqueci",
+    "forgotTitle": "Esquecido",
+    "forgot_next": "Resto do versículo",
+    "forgot_start": "Início do versículo",
+    "forgot_whole": "Versículo",
+    "forgotCounts": "O que aparece aqui conta como esquecido na sua pontuação. Leia e continue.",
+    "forgotNextWord": "Próxima palavra",
+    "forgotWholeAyah": "Versículo inteiro",
+    "forgotWord": "Esquecida, foi-lhe mostrada",
+    "wsForgot": "Você esqueceu isto e foi-lhe mostrado; conta como erro"
   },
   "ruqyah": {
     "title": "Ruqya",

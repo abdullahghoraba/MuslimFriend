@@ -1559,7 +1559,17 @@
     "wsHeard": "Tu lectura",
     "wsSkipped": "Omitiste esta palabra",
     "wsPrev": "Error anterior",
-    "wsNext": "Error siguiente"
+    "wsNext": "Error siguiente",
+    "forgot": "Lo olvidé",
+    "forgotTitle": "Olvidado",
+    "forgot_next": "Resto de la aleya",
+    "forgot_start": "Inicio de la aleya",
+    "forgot_whole": "Aleya",
+    "forgotCounts": "Lo que se muestra aquí cuenta como olvidado en tu puntuación. Léelo y sigue.",
+    "forgotNextWord": "Siguiente palabra",
+    "forgotWholeAyah": "Aleya completa",
+    "forgotWord": "Olvidada, se te mostró",
+    "wsForgot": "Lo olvidaste y se te mostró; cuenta como error"
   },
   "ruqyah": {
     "title": "Ruqya",

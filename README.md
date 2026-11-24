@@ -30,6 +30,8 @@ and a native Kotlin plugin (`AthkarOverlay`) for what a WebView cannot do.
   github.com/thetruetruth/quran-data-kfgqpc). Shamarly page images have no stated licence: confirm before publishing.
 - **Tasmee' (recite and be corrected):** choose ayat, recite from memory (text hidden or shown), the app follows word by
   word and marks wrong and skipped words, optionally stopping at a mistake to show the right words and play the ayah;
+  stuck while reciting from memory, «نسيت» (I forgot) shows the next word, word by word or the rest of the ayah, and
+  those words count as forgotten (a mistake, marked in indigo and listed as one place per ayah; `forgot.ts`);
   score, mistakes to review, history. Engines: the phone's speech recognition (native `SpeechPlugin.kt`) or, after an
   36 MB download, a Quran recitation model on the phone (`Abdou/quran-asr-small`, MIT, Conformer-CTC trained on
   reciters and ordinary people reciting into phones; its Kaldi fbank front end in `qasr-features.ts`, run by

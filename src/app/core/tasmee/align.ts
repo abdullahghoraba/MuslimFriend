@@ -12,7 +12,8 @@ import { quranSearchKey } from '../quran/quran-utils';
  * other way round: "يا أيها" for «يٰٓأيها»).
  */
 
-export type WordStatus = 'correct' | 'wrong' | 'skipped' | 'pending';
+/** 'forgot': shown to the reader who asked for it, stuck (forgot.ts); never given by the alignment itself. */
+export type WordStatus = 'correct' | 'wrong' | 'skipped' | 'forgot' | 'pending';
 
 export interface WordResult {
   status: WordStatus;

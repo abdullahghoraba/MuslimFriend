@@ -1559,7 +1559,17 @@
     "wsHeard": "您的诵读",
     "wsSkipped": "您漏读了这个词",
     "wsPrev": "上一个错误",
-    "wsNext": "下一个错误"
+    "wsNext": "下一个错误",
+    "forgot": "我忘了",
+    "forgotTitle": "已忘记",
+    "forgot_next": "经文后续",
+    "forgot_start": "经文开头",
+    "forgot_whole": "经文",
+    "forgotCounts": "这里显示的内容在成绩中计为忘记。读出来后继续。",
+    "forgotNextWord": "下一个词",
+    "forgotWholeAyah": "整节经文",
+    "forgotWord": "已忘记，已为你显示",
+    "wsForgot": "你忘记了这里，已为你显示；计为一处错误"
   },
   "ruqyah": {
     "title": "合法的鲁格耶（诵经祈护）",
