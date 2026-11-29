@@ -114,13 +114,14 @@ describe('passage tafsir (في ظلال القرآن) split per ayah', () => {
     'وتتمة عن العبادة.',
   ].join('\n');
 
-  it('files each paragraph under the ayah it quotes, keeps the opening with ayah 1 and ignores out-of-order quotes', () => {
+  it('files each paragraph under the ayah it quotes, takes the opening as the introduction and ignores out-of-order quotes', () => {
     const t = parseTafsirFile(JSON.stringify({ type: 'al-uns-billah-tafsir', name: 'في ظلال القرآن', ayahs: { '1:1': passage } }), counts);
     const f = t.suras[0];
-    expect(f[0]).toContain('سورة الفاتحة مكيّة');
-    // The opening quotes ayah 6 before the commentary reaches it: it stays with ayah 1.
-    expect(f[0]).toContain('يردد المسلم');
-    expect(f[0]).not.toContain('(2)');
+    // The title line has nothing under it: the paragraphs before the first quoted ayah are the sura's «مقدمة».
+    expect(t.intros[0]).toBe('سورة الفاتحة مكيّة وآياتها سبع\nيردد المسلم هذه السورة، وفيها «اهْدِنَا الصِّراطَ الْمُسْتَقِيمَ» في كل ركعة.');
+    // The opening quotes ayah 6 before the commentary reaches it: that quote does not move anything to ayah 6.
+    expect(f[0]).toBe('');
+    expect(f.join(' ')).not.toContain('(2)');
     expect(f[1]).toContain('شرح الحمد');
     expect(f[2]).toBe('');
     // "ثم تجيء الكلية الثالثة:" goes with the quote it introduces.
@@ -129,6 +130,24 @@ describe('passage tafsir (في ظلال القرآن) split per ayah', () => {
     expect(f[4]).toContain('شرح العبادة');
     expect(f[4]).toContain('وتتمة عن العبادة');
     expect(f[5]).toBe('');
-    expect(t.filled).toBe(4);
+    expect(t.filled).toBe(3);
+  });
+
+  it("lifts the next sura's introduction from the end of a passage and keeps suras without one empty", () => {
+    const fatiha = [
+      '[سورة الفاتحة (1) : الآيات 1 الى 7]',
+      'بِسْمِ اللَّهِ الرَّحْمنِ الرَّحِيمِ (1) الْحَمْدُ لِلَّهِ رَبِّ الْعالَمِينَ (2)',
+      'تبدأ السورة: «بِسْمِ اللَّهِ الرَّحْمنِ الرَّحِيمِ» .. شرح البسملة.',
+      '(2) سورة البقرة مدنيّة',
+      'وآياتها ستّ وثمانون ومائتان',
+      'هذه السورة من أوائل ما نزل بعد الهجرة.',
+    ].join('\n');
+    const baqara = '[سورة البقرة (2) : الآيات 1 الى 2]\nالم (1) ذلِكَ الْكِتابُ لا رَيْبَ فِيهِ (2)\n«ذلِكَ الْكِتابُ لا رَيْبَ فِيهِ» .. شرح الكتاب.';
+    const t = parseTafsirFile(JSON.stringify({ type: 'al-uns-billah-tafsir', ayahs: { '1:1': fatiha, '2:1': baqara } }), counts);
+    expect(t.suras[0][0]).toBe('تبدأ السورة: «بِسْمِ اللَّهِ الرَّحْمنِ الرَّحِيمِ» .. شرح البسملة.');
+    expect(t.intros[0]).toBe('');
+    expect(t.intros[1]).toBe('سورة البقرة مدنيّة وآياتها ستّ وثمانون ومائتان\nهذه السورة من أوائل ما نزل بعد الهجرة.');
+    expect(t.suras[1][1]).toContain('شرح الكتاب');
+    expect(t.intros[2]).toBe('');
   });
 });

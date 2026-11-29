@@ -758,7 +758,9 @@
     "importNote": "Unaweza kuleta tafsiri uliyo na nakala yake (faili ya JSON yenye maandishi kwa kila aya, yenye funguo kama \"1:1\"). Huhifadhiwa kwenye simu yako, hufanya kazi bila mtandao na haitumwi popote.",
     "translation": "Tafsiri ya maana",
     "translations": "Tafsiri za maana za Kurani",
-    "translationsNote": "Tafsiri moja inayojulikana kwa kila lugha kutoka maktaba ya quran.com, huhifadhiwa kwenye simu baada ya kupakuliwa. Tafsiri huwasilisha maana; si Kurani yenyewe."
+    "translationsNote": "Tafsiri moja inayojulikana kwa kila lugha kutoka maktaba ya quran.com, huhifadhiwa kwenye simu baada ya kupakuliwa. Tafsiri huwasilisha maana; si Kurani yenyewe.",
+    "intro": "Utangulizi",
+    "introOf": "Utangulizi wa sura {{name}}"
   },
   "athan": {
     "title": "Mipangilio ya adhana",

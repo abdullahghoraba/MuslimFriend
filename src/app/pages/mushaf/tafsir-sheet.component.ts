@@ -25,6 +25,7 @@ import { isRtl } from '../../core/models';
 import { SettingsService } from '../../core/services/settings.service';
 import { ShareService } from '../../core/services/share.service';
 import { SelectTextsDirective } from '../../shared/select-texts.directive';
+import { SuraIntroSheetComponent } from './sura-intro-sheet.component';
 
 const TAFSIR_PREF = 'tafsirChoice';
 /** The bundled 'muyassar' or a downloadable one ('r14', 'r91', ...). */
@@ -83,6 +84,9 @@ type Source = TafsirId | `r${number}`;
           <ion-button size="small" (click)="openLibrary()">{{ 'tafsirLib.openLibrary' | translate }}</ion-button>
         </div>
       } @else {
+        @if (introHere()) {
+          <ion-button class="intro-btn" size="small" fill="outline" (click)="openIntro()">{{ 'tafsirLib.introOf' | translate: { name: suraName() } }}</ion-button>
+        }
         @if (covered()) {
           <p class="covered">{{ 'tafsirLib.covered' | translate }}</p>
         }
@@ -109,6 +113,7 @@ type Source = TafsirId | `r${number}`;
     .num { color: var(--ion-color-secondary); }
     .tafsir { font-size: calc(1.05rem * var(--dhikr-font-scale, 1)); line-height: 1.9; white-space: pre-line; }
     .tafsir[dir='rtl'] { font-family: 'Amiri', serif; font-size: calc(1.2rem * var(--dhikr-font-scale, 1)); }
+    .intro-btn { margin: 0 0 8px; }
     .covered, .source { font-size: 0.8rem; color: var(--app-muted); }
     .offline { text-align: center; color: var(--app-muted); padding: 16px 0; }
     /* Three columns whose labels wrap: with large text the arrows never ride over the share button. */
@@ -150,6 +155,12 @@ export class TafsirSheetComponent implements OnInit {
   readonly ref = computed(() => this.quran.ayahAt(this.index()));
   readonly ayahText = computed(() => splitBasmala(this.ref(), this.ref().text).text);
   readonly num = computed(() => String(this.ref().aya));
+  /** At a sura's first ayah, a tafsir with an introduction for the sura offers it («مقدمة سورة …»). */
+  readonly introHere = computed(() => this.ref().aya === 1 && !!this.remoteInfo()?.introSuras?.includes(this.ref().sura));
+  readonly suraName = computed(() => {
+    const s = this.quran.sura(this.ref().sura);
+    return this.lang() === 'ar' ? s.name : s.tname;
+  });
   readonly title = computed(() => {
     const r = this.ref();
     const s = this.quran.sura(r.sura);
@@ -228,6 +239,16 @@ export class TafsirSheetComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  async openIntro(): Promise<void> {
+    const modal = await this.modalCtrl.create({
+      component: SuraIntroSheetComponent,
+      componentProps: { sura: this.ref().sura },
+      breakpoints: [0, 0.5, 1],
+      initialBreakpoint: 1,
+    });
+    await modal.present();
   }
 
   async openLibrary(): Promise<void> {

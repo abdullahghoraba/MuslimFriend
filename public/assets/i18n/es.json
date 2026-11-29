@@ -758,7 +758,9 @@
     "importNote": "Puedes importar un tafsir del que tengas copia (un archivo JSON con texto por aleya, con claves como \"1:1\"). Se guarda en tu teléfono, funciona sin conexión y nunca se envía a ninguna parte.",
     "translation": "Traducción",
     "translations": "Traducciones del significado",
-    "translationsNote": "Una traducción reconocida por idioma, de la biblioteca de quran.com, guardada en el teléfono tras descargarla. Una traducción transmite el sentido; no es el Corán en sí."
+    "translationsNote": "Una traducción reconocida por idioma, de la biblioteca de quran.com, guardada en el teléfono tras descargarla. Una traducción transmite el sentido; no es el Corán en sí.",
+    "intro": "Intro",
+    "introOf": "Introducción a {{name}}"
   },
   "athan": {
     "title": "Ajustes del adhan",

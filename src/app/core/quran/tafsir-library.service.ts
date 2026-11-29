@@ -2,7 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Preferences } from '@capacitor/preferences';
-import { splitPassages } from './tafsir-passages';
+import { splitBook } from './tafsir-passages';
 
 export interface RemoteTafsir {
   /** quran.com API resource id (or IMPORTED_BASE + n for a tafsir imported from a file). */
@@ -21,6 +21,8 @@ export interface RemoteTafsir {
   bundledFile?: string;
   /** How a built-in file was split when installed (see BUNDLED_REV); an older one is installed again. */
   rev?: number;
+  /** Suras this (imported) tafsir has an introduction for («مقدمة», see TafsirLibraryService.intro). */
+  introSuras?: number[];
   /** Where downloads come from: quran.com (default), the spa5k open dataset ([slug]), or a public-domain archive book ([archiveUrl]). */
   provider?: 'spa5k' | 'archive';
   slug?: string;
@@ -73,8 +75,8 @@ const IMPORTED_KEY = 'importedTafsirs';
 const REMOVED_TAFSIRS = [157];
 /** Built-in personal tafsirs the user deleted; they are not reinstalled. */
 const DISMISSED_KEY = 'dismissedBundledTafsirs';
-/** 2: passage tafsirs (في ظلال القرآن) are split per ayah. */
-const BUNDLED_REV = 2;
+/** 2: passage tafsirs (في ظلال القرآن) are split per ayah. 3: each sura's introduction is kept apart. */
+const BUNDLED_REV = 3;
 
 /**
  * File format for «استيراد تفسير من ملف» (JSON):
@@ -90,6 +92,8 @@ export interface ParsedTafsir {
   source: string;
   /** suras[s - 1][a - 1] = text ('' = covered by an earlier verse). */
   suras: string[][];
+  /** intros[s - 1] = the sura's introduction («مقدمة»), '' when the book has none. */
+  intros: string[];
   filled: number;
 }
 
@@ -122,9 +126,10 @@ export function parseTafsirFile(raw: string, ayahCounts: number[], fileName = ''
     filled++;
   }
   if (!filled) throw new Error('empty');
-  // A passage ("[سورة البقرة (2) : الآيات 1 الى 29]" + its ayat + commentary) is spread over its ayat.
-  for (let s = 0; s < suras.length; s++) suras[s] = splitPassages(s + 1, suras[s]);
-  filled = suras.reduce((n, list) => n + list.filter(Boolean).length, 0);
+  // A passage ("[سورة البقرة (2) : الآيات 1 الى 29]" + its ayat + commentary) is spread over its ayat, and each
+  // sura's introduction is kept apart.
+  const book = splitBook(suras);
+  filled = book.suras.reduce((n, list) => n + list.filter(Boolean).length, 0);
   const str = (k: string) => (typeof o[k] === 'string' ? (o[k] as string).trim() : '');
   const base = fileName.replace(/\.[^.]+$/, '') || 'Tafsir';
   const name = str('name') || base;
@@ -135,7 +140,8 @@ export function parseTafsirFile(raw: string, ayahCounts: number[], fileName = ''
     nameEn: str('nameEn') || name,
     lang,
     source: str('source'),
-    suras,
+    suras: book.suras,
+    intros: book.intros,
     filled,
   };
 }
@@ -230,6 +236,8 @@ interface ApiPage {
 @Injectable({ providedIn: 'root' })
 export class TafsirLibraryService {
   private readonly memory = new Map<string, string[]>();
+  /** Sura introductions per tafsir (see intro). */
+  private readonly introMemory = new Map<number, string[]>();
   private readonly archiveLoads = new Map<number, Promise<string[][]>>();
   private suraMeta?: SuraCountMeta[];
   private quranTexts?: string[];
@@ -312,9 +320,16 @@ export class TafsirLibraryService {
       if (!native) this.memory.set(`${apiId}/${s}`, parsed.suras[s - 1]);
       await this.writeFile(apiId, s, parsed.suras[s - 1]);
     }
+    const introSuras = parsed.intros.flatMap((t, i) => (t ? [i + 1] : []));
+    this.introMemory.delete(apiId);
+    if (introSuras.length) {
+      if (native) await Filesystem.writeFile({ path: this.introPath(apiId), data: JSON.stringify(parsed.intros), directory: Directory.Data, encoding: Encoding.UTF8, recursive: true });
+      else this.introMemory.set(apiId, parsed.intros);
+    }
     const entry: RemoteTafsir = {
       apiId, nameAr: parsed.nameAr, nameEn: parsed.nameEn, lang: parsed.lang, source: parsed.source,
       sizeMb: Math.max(1, Math.round(size / 1_000_000)), imported: true, ...(bundledFile ? { bundledFile, rev: BUNDLED_REV } : {}),
+      ...(introSuras.length ? { introSuras } : {}),
     };
     await this.saveImported([...this.imported().filter((t) => t.apiId !== apiId), entry]);
     return entry;
@@ -412,10 +427,32 @@ export class TafsirLibraryService {
     this.cancel = true;
   }
 
+  /** Tafsirs with an introduction («مقدمة») for [sura]. */
+  introSources(sura: number): RemoteTafsir[] {
+    return this.imported().filter((t) => t.introSuras?.includes(sura));
+  }
+
+  /** The introduction of [sura] in tafsir [apiId], '' when it has none. */
+  async intro(apiId: number, sura: number): Promise<string> {
+    let list = this.introMemory.get(apiId);
+    if (!list && Capacitor.isNativePlatform()) {
+      try {
+        const { data } = await Filesystem.readFile({ path: this.introPath(apiId), directory: Directory.Data, encoding: Encoding.UTF8 });
+        list = JSON.parse(typeof data === 'string' ? data : await data.text()) as string[];
+        this.introMemory.set(apiId, list);
+      } catch {
+        return '';
+      }
+    }
+    return list?.[sura - 1] ?? '';
+  }
+
   async remove(apiId: number): Promise<void> {
     for (const key of [...this.memory.keys()]) if (key.startsWith(`${apiId}/`)) this.memory.delete(key);
+    this.introMemory.delete(apiId);
     if (Capacitor.isNativePlatform()) {
       await Filesystem.rmdir({ path: `tafsir/${apiId}`, directory: Directory.Data, recursive: true }).catch(() => {});
+      await Filesystem.deleteFile({ path: this.introPath(apiId), directory: Directory.Data }).catch(() => {});
     }
     const bundled = this.imported().find((t) => t.apiId === apiId)?.bundledFile;
     if (bundled) {
@@ -519,6 +556,11 @@ export class TafsirLibraryService {
 
   private async counts(): Promise<number[]> {
     return (await this.surasMeta()).map((s) => s.ayas);
+  }
+
+  /** Kept outside tafsir/<id>/ so that folder still holds one file per sura (offlineCounts). */
+  private introPath(apiId: number): string {
+    return `tafsir-intro/${apiId}.json`;
   }
 
   private path(apiId: number, sura: number): string {

@@ -146,7 +146,8 @@
             @if (row.kind === 'title') {
               <app-sura-banner class="print-title" [name]="quran.sura(row.sura).name"
                                [label]="lang() === 'ar' ? 'سورة ' + quran.sura(row.sura).name : 'Surah ' + quran.sura(row.sura).tname"
-                               [calligraphy]="surahNamesFamily()" [glyph]="surahGlyph(row.sura)" />
+                               [calligraphy]="surahNamesFamily()" [glyph]="surahGlyph(row.sura)"
+                               [intro]="introButton(row.sura)" [introLabel]="introAria(row.sura)" (introOpen)="openIntro(row.sura)" />
             } @else if (row.kind === 'basmala') {
               @if (printBasmala(); as glyphs) {
                 <!-- As the print writes it: al-Fatihah's first ayah from page 1, in page 1's font. -->
@@ -182,11 +183,15 @@
         @for (b of blocks(); track b.ayah.index) {
           @if (b.suraHeader; as h) {
             @if (flowQpc()) {
-              <app-sura-banner class="flow-title" [name]="h.name" [label]="lang() === 'ar' ? 'سورة ' + h.name : 'Surah ' + quran.sura(h.sura).tname" />
+              <app-sura-banner class="flow-title" [name]="h.name" [label]="lang() === 'ar' ? 'سورة ' + h.name : 'Surah ' + quran.sura(h.sura).tname"
+                               [intro]="introButton(h.sura)" [introLabel]="introAria(h.sura)" (introOpen)="openIntro(h.sura)" />
             } @else {
               <div class="sura-frame" role="heading" aria-level="2">
                 <span class="sura-name">{{ lang() === 'ar' ? 'سورة ' + h.name : 'Surah ' + quran.sura(h.sura).tname }}</span>
                 <span class="sura-info">{{ (h.type === 'Meccan' ? 'quran.meccan' : 'quran.medinan') | translate }} · {{ 'mushaf.ayatCount' | translate: { n: lang() === 'ar' ? ayahNumber(h.ayas) : h.ayas } }}</span>
+                @if (introButton(h.sura); as label) {
+                  <button type="button" class="sura-intro" [attr.aria-label]="introAria(h.sura)" (click)="openIntro(h.sura, $event)">{{ label }}</button>
+                }
               </div>
             }
             @if (b.basmala) {

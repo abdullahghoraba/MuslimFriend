@@ -758,7 +758,9 @@
     "importNote": "Anda dapat mengimpor tafsir yang salinannya Anda miliki (file JSON berisi teks per ayat, dengan kunci seperti \"1:1\"). File disimpan di ponsel Anda, berfungsi luring, dan tidak pernah dikirim ke mana pun.",
     "translation": "Terjemahan",
     "translations": "Terjemahan makna Al-Qur'an",
-    "translationsNote": "Satu terjemahan terkenal per bahasa dari perpustakaan quran.com, disimpan di ponsel setelah diunduh. Terjemahan menyampaikan makna; bukan Al-Qur'an itu sendiri."
+    "translationsNote": "Satu terjemahan terkenal per bahasa dari perpustakaan quran.com, disimpan di ponsel setelah diunduh. Terjemahan menyampaikan makna; bukan Al-Qur'an itu sendiri.",
+    "intro": "Pengantar",
+    "introOf": "Pengantar surah {{name}}"
   },
   "athan": {
     "title": "Pengaturan azan",

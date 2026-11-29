@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 /**
  * A sura's title as the Madinah print draws it: an ornamental band with the sura's name in its cartouche, in Arabic
@@ -25,6 +25,10 @@ import { Component, input } from '@angular/core';
         <span class="sura-name callig" aria-hidden="true" [style.font-family]="calligraphy()">{{ glyph() }}</span>
       } @else {
         <span class="sura-name" lang="ar" aria-hidden="true">سورة {{ name() }}</span>
+      }
+      @if (intro()) {
+        <!-- Over the left medallion: the title keeps its height, so the printed lines stay where they are. -->
+        <button type="button" class="intro" [attr.aria-label]="introLabel() || intro()" (click)="$event.stopPropagation(); introOpen.emit()">{{ intro() }}</button>
       }
     </div>
   `,
@@ -56,6 +60,25 @@ import { Component, input } from '@angular/core';
       white-space: nowrap;
     }
     // The calligraphic name fills the cartouche's height, as in the print.
+    .intro {
+      position: absolute;
+      left: 1%;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 72%;
+      max-height: 2.2em;
+      padding: 0 0.7em;
+      border: 1px solid var(--m-frame);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--m-accent) 14%, var(--m-bg, #fff));
+      color: var(--m-accent);
+      font-family: 'Amiri', serif;
+      font-size: clamp(11px, 38cqh, 15px);
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
     .sura-name.callig { font-size: 1.6em; font-size: 74cqh; line-height: 1; color: var(--m-fg); }
   `,
 })
@@ -68,4 +91,9 @@ export class SuraBannerComponent {
   readonly calligraphy = input('');
   /** The sura's glyph in that font (its number, "003"). */
   readonly glyph = input('');
+  /** Label of the «مقدمة» button (the sura's introduction); no button when empty. */
+  readonly intro = input('');
+  /** What screen readers announce for that button («مقدمة سورة …»). */
+  readonly introLabel = input('');
+  readonly introOpen = output<void>();
 }

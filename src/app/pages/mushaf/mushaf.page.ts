@@ -39,6 +39,8 @@ import { HapticsService } from '../../core/services/haptics.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { ShareService } from '../../core/services/share.service';
 import { TafsirSheetComponent } from './tafsir-sheet.component';
+import { SuraIntroSheetComponent } from './sura-intro-sheet.component';
+import { TafsirLibraryService } from '../../core/quran/tafsir-library.service';
 import { WordByWordSheetComponent } from './word-by-word-sheet.component';
 import { ReciterPickerComponent } from './reciter-picker.component';
 import { EDITIONS, MushafEditionsService } from '../../core/quran/mushaf-editions.service';
@@ -133,6 +135,7 @@ export class MushafPage {
   private readonly translate = inject(TranslateService);
   private readonly location = inject(Location);
   private readonly modals = inject(ModalController);
+  private readonly tafsirLib = inject(TafsirLibraryService);
   private readonly sheets = inject(ActionSheetController);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
@@ -417,6 +420,8 @@ export class MushafPage {
   }
 
   async ionViewWillEnter(): Promise<void> {
+    // Tafsirs with sura introductions («مقدمة» on the sura titles); never holds up the page.
+    void this.tafsirLib.loadImported();
     await Promise.all([this.quran.load(), this.marks.load(), this.khatmah.load(), this.recitation.loadPrefs(), this.loadView(), this.hifz.load(), this.editions.load()]);
     this.tajweed.set(this.edition() === 'tajweed' ? await this.editions.tajweedText() : null);
     if (this.edition() === 'madinah' && !this.qpcTexts()) {
@@ -867,6 +872,28 @@ export class MushafPage {
   }
 
   // ---- actions --------------------------------------------------------------------------
+
+  /** The «مقدمة» button's label for [sura]'s title, '' when no tafsir has an introduction for it. */
+  introButton(sura: number): string {
+    return this.tafsirLib.introSources(sura).length ? this.translate.instant('tafsirLib.intro') : '';
+  }
+
+  introAria(sura: number): string {
+    const s = this.quran.sura(sura);
+    return this.translate.instant('tafsirLib.introOf', { name: this.lang() === 'ar' ? s.name : s.tname });
+  }
+
+  /** The sura's introduction from a tafsir that has one (في ظلال القرآن). */
+  async openIntro(sura: number, event?: Event): Promise<void> {
+    event?.stopPropagation();
+    const modal = await this.modals.create({
+      component: SuraIntroSheetComponent,
+      componentProps: { sura },
+      breakpoints: [0, 0.5, 1],
+      initialBreakpoint: 1,
+    });
+    await modal.present();
+  }
 
   async openTafsir(): Promise<void> {
     const ref = this.selected();

@@ -758,7 +758,9 @@
     "importNote": "你可以导入自己拥有副本的经注（每节一段文本的 JSON 文件，键名如 \"1:1\"）。它保存在你的手机上，可离线使用，绝不会发送到任何地方。",
     "translation": "译文",
     "translations": "古兰经意义译本",
-    "translationsNote": "每种语言一个知名译本，来自 quran.com 库，下载后保存在手机上。译文传达的是意义，并非古兰经本身。"
+    "translationsNote": "每种语言一个知名译本，来自 quran.com 库，下载后保存在手机上。译文传达的是意义，并非古兰经本身。",
+    "intro": "导言",
+    "introOf": "{{name}}章导言"
   },
   "athan": {
     "title": "宣礼设置",
