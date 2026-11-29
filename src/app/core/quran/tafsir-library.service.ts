@@ -2,6 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Preferences } from '@capacitor/preferences';
+import { splitPassages } from './tafsir-passages';
 
 export interface RemoteTafsir {
   /** quran.com API resource id (or IMPORTED_BASE + n for a tafsir imported from a file). */
@@ -18,9 +19,12 @@ export interface RemoteTafsir {
   source?: string;
   /** File name in assets/personal-tafsir/ when it came built into a personal build. */
   bundledFile?: string;
-  /** Where downloads come from: quran.com (default) or the spa5k open dataset ([slug] folder). */
-  provider?: 'spa5k';
+  /** How a built-in file was split when installed (see BUNDLED_REV); an older one is installed again. */
+  rev?: number;
+  /** Where downloads come from: quran.com (default), the spa5k open dataset ([slug]), or a public-domain archive book ([archiveUrl]). */
+  provider?: 'spa5k' | 'archive';
   slug?: string;
+  archiveUrl?: string;
   /** A translation of the meanings (quran.com translation [remoteId]) rather than a tafsir. */
   kind?: 'translation';
   remoteId?: number;
@@ -69,6 +73,8 @@ const IMPORTED_KEY = 'importedTafsirs';
 const REMOVED_TAFSIRS = [157];
 /** Built-in personal tafsirs the user deleted; they are not reinstalled. */
 const DISMISSED_KEY = 'dismissedBundledTafsirs';
+/** 2: passage tafsirs (في ظلال القرآن) are split per ayah. */
+const BUNDLED_REV = 2;
 
 /**
  * File format for «استيراد تفسير من ملف» (JSON):
@@ -116,6 +122,9 @@ export function parseTafsirFile(raw: string, ayahCounts: number[], fileName = ''
     filled++;
   }
   if (!filled) throw new Error('empty');
+  // A passage ("[سورة البقرة (2) : الآيات 1 الى 29]" + its ayat + commentary) is spread over its ayat.
+  for (let s = 0; s < suras.length; s++) suras[s] = splitPassages(s + 1, suras[s]);
+  filled = suras.reduce((n, list) => n + list.filter(Boolean).length, 0);
   const str = (k: string) => (typeof o[k] === 'string' ? (o[k] as string).trim() : '');
   const base = fileName.replace(/\.[^.]+$/, '') || 'Tafsir';
   const name = str('name') || base;
@@ -146,6 +155,19 @@ export const REMOTE_TAFSIRS: RemoteTafsir[] = [
   ...spa5k(700_001, 'ar-tafseer-tahrir-al-tanwir', 'التحرير والتنوير - ابن عاشور', 'Al-Tahrir wa al-Tanwir (Ibn Ashur)', 80),
   ...spa5k(700_002, 'tafsir-al-razi', 'مفاتيح الغيب (التفسير الكبير) - الرازي', 'Mafatih al-Ghayb (al-Razi)', 96),
   ...spa5k(700_003, 'tafsir-al-alusi', 'روح المعاني - الألوسي', "Ruh al-Ma'ani (al-Alusi)", 57),
+  {
+    apiId: 700_032,
+    nameAr: 'البحر المديد - ابن عجيبة',
+    nameEn: 'Al-Bahr al-Madid (Ibn Ajibah)',
+    lang: 'ar',
+    sizeMb: 9,
+    provider: 'archive',
+    archiveUrl:
+      'https://archive.org/download/1036Htm/' +
+      '1036%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%B5%D9%8A%D8%BA%D8%A9%20%D9%88%D9%8A%D8%A8%20%D8%A7%D8%AA%D8%B4%20%D8%AA%D9%8A%20%D8%A7%D9%85%20%20%20%20%20htm%20%20%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%20%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D8%AF%20%D9%81%D9%8A%20%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D9%8A%D8%AF.zip/' +
+      '%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%20%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D8%AF%20%D9%81%D9%8A%20%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D9%8A%D8%AF/' +
+      '%D8%A7%D9%84%D8%A8%D8%AD%D8%B1%20%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D8%AF%20%D9%81%D9%8A%20%D8%AA%D9%81%D8%B3%D9%8A%D8%B1%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%85%D8%AC%D9%8A%D8%AF.htm',
+  },
   ...spa5k(700_004, 'al-kashshaf-al-zamakhshari', 'الكشاف - الزمخشري', 'Al-Kashshaf (al-Zamakhshari)', 29),
   ...spa5k(700_005, 'tafsir-al-baydawi', 'أنوار التنزيل - البيضاوي', 'Anwar al-Tanzil (al-Baydawi)', 9),
   ...spa5k(700_006, 'tafsir-al-nasafi', 'مدارك التنزيل - النسفي', 'Madarik al-Tanzil (al-Nasafi)', 8),
@@ -188,6 +210,12 @@ const SPA5K_URLS = [
 
 const API = 'https://api.quran.com/api/v4';
 const AYAH_COUNTS_URL = 'assets/quran/meta.json';
+const QURAN_TEXT_URL = 'assets/quran/text.json';
+
+interface SuraCountMeta {
+  start: number;
+  ayas: number;
+}
 
 interface ApiPage {
   tafsirs: { verse_key: string; text: string }[];
@@ -202,7 +230,9 @@ interface ApiPage {
 @Injectable({ providedIn: 'root' })
 export class TafsirLibraryService {
   private readonly memory = new Map<string, string[]>();
-  private ayahCounts?: number[];
+  private readonly archiveLoads = new Map<number, Promise<string[][]>>();
+  private suraMeta?: SuraCountMeta[];
+  private quranTexts?: string[];
   private cancel = false;
 
   /** Download progress for the whole-tafsir download. */
@@ -211,8 +241,8 @@ export class TafsirLibraryService {
   readonly offlineCounts = signal<Record<number, number>>({});
   /** Tafsirs the user imported from files on the device. */
   readonly imported = signal<RemoteTafsir[]>([]);
-  /** Every non-bundled tafsir: downloadable ones, then imported ones. */
-  readonly all = computed(() => [...REMOTE_TAFSIRS, ...REMOTE_TRANSLATIONS, ...this.imported()]);
+  /** Every non-bundled tafsir: imported/personal ones first, then downloadable tafsirs and translations. */
+  readonly all = computed(() => [...this.imported(), ...REMOTE_TAFSIRS, ...REMOTE_TRANSLATIONS]);
   private importedLoaded?: Promise<void>;
 
   find(apiId: number): RemoteTafsir | undefined {
@@ -260,30 +290,33 @@ export class TafsirLibraryService {
     const { value } = await Preferences.get({ key: DISMISSED_KEY });
     const dismissed: string[] = value ? JSON.parse(value) : [];
     for (const item of index) {
-      if (dismissed.includes(item.file) || this.imported().some((t) => t.bundledFile === item.file)) continue;
+      const installed = this.imported().find((t) => t.bundledFile === item.file);
+      if (dismissed.includes(item.file) || (installed && (installed.rev ?? 1) >= BUNDLED_REV)) continue;
       try {
         const res = await fetch('assets/personal-tafsir/' + encodeURIComponent(item.file));
         if (!res.ok) continue;
         const raw = await res.text();
-        await this.store(raw, item.file, raw.length, item.file);
+        // Installed by an older build: written again in place, so the reader's choice of tafsir still holds.
+        await this.store(raw, item.file, raw.length, item.file, installed?.apiId);
       } catch (e) {
         console.warn('[tafsir] bundled install failed', item.file, e);
       }
     }
   }
 
-  private async store(raw: string, fileName: string, size: number, bundledFile?: string): Promise<RemoteTafsir> {
+  private async store(raw: string, fileName: string, size: number, bundledFile?: string, replaceId?: number): Promise<RemoteTafsir> {
     const parsed = parseTafsirFile(raw, await this.counts(), fileName);
-    const apiId = Math.max(IMPORTED_BASE, ...this.imported().map((t) => t.apiId)) + 1;
+    const apiId = replaceId ?? Math.max(IMPORTED_BASE, ...this.imported().map((t) => t.apiId)) + 1;
+    const native = Capacitor.isNativePlatform();
     for (let s = 1; s <= parsed.suras.length; s++) {
-      this.memory.set(`${apiId}/${s}`, parsed.suras[s - 1]);
+      if (!native) this.memory.set(`${apiId}/${s}`, parsed.suras[s - 1]);
       await this.writeFile(apiId, s, parsed.suras[s - 1]);
     }
     const entry: RemoteTafsir = {
       apiId, nameAr: parsed.nameAr, nameEn: parsed.nameEn, lang: parsed.lang, source: parsed.source,
-      sizeMb: Math.max(1, Math.round(size / 1_000_000)), imported: true, ...(bundledFile ? { bundledFile } : {}),
+      sizeMb: Math.max(1, Math.round(size / 1_000_000)), imported: true, ...(bundledFile ? { bundledFile, rev: BUNDLED_REV } : {}),
     };
-    await this.saveImported([...this.imported(), entry]);
+    await this.saveImported([...this.imported().filter((t) => t.apiId !== apiId), entry]);
     return entry;
   }
 
@@ -316,6 +349,18 @@ export class TafsirLibraryService {
     // Imported tafsirs exist only on the device.
     if (apiId >= IMPORTED_BASE) return null;
     try {
+      const info = this.find(apiId);
+      if (info?.provider === 'archive' && info.archiveUrl) {
+        const allSuras = await this.loadArchiveBook(info);
+        const native = Capacitor.isNativePlatform();
+        const result = allSuras[sura - 1] ?? [];
+        this.memory.set(key, result);
+        for (let s = 1; s <= allSuras.length; s++) {
+          if (!native) this.memory.set(`${apiId}/${s}`, allSuras[s - 1]);
+          else await this.writeFile(apiId, s, allSuras[s - 1]);
+        }
+        return result;
+      }
       const fetched = await this.fetchSura(apiId, sura);
       this.memory.set(key, fetched);
       await this.writeFile(apiId, sura, fetched);
@@ -334,6 +379,18 @@ export class TafsirLibraryService {
     this.cancel = false;
     this.progress.set({ apiId, done: 0, total: 114 });
     try {
+      const info = this.find(apiId);
+      if (info?.provider === 'archive' && info.archiveUrl) {
+        const allSuras = await this.loadArchiveBook(info);
+        const native = Capacitor.isNativePlatform();
+        for (let sura = 1; sura <= 114; sura++) {
+          if (this.cancel) return false;
+          if (!native) this.memory.set(`${apiId}/${sura}`, allSuras[sura - 1]);
+          else if (!(await this.readFile(apiId, sura))) await this.writeFile(apiId, sura, allSuras[sura - 1]);
+          this.progress.set({ apiId, done: sura, total: 114 });
+        }
+        return true;
+      }
       for (let sura = 1; sura <= 114; sura++) {
         if (this.cancel) return false;
         if (!(await this.readFile(apiId, sura))) {
@@ -427,12 +484,41 @@ export class TafsirLibraryService {
     throw lastError;
   }
 
-  private async counts(): Promise<number[]> {
-    if (!this.ayahCounts) {
-      const meta = (await (await fetch(AYAH_COUNTS_URL)).json()) as { suras: { ayas: number }[] };
-      this.ayahCounts = meta.suras.map((s) => s.ayas);
+  private loadArchiveBook(info: RemoteTafsir): Promise<string[][]> {
+    let pending = this.archiveLoads.get(info.apiId);
+    if (!pending) {
+      pending = (async () => {
+        const res = await fetch(info.archiveUrl!);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        const html = new TextDecoder('windows-1256').decode(buf);
+        const [meta, texts] = await Promise.all([this.surasMeta(), this.texts()]);
+        return parseShamelaAjibahHtml(html, meta, texts);
+      })().finally(() => {
+        this.archiveLoads.delete(info.apiId);
+      });
+      this.archiveLoads.set(info.apiId, pending);
     }
-    return this.ayahCounts;
+    return pending;
+  }
+
+  private async surasMeta(): Promise<SuraCountMeta[]> {
+    if (!this.suraMeta) {
+      const meta = (await (await fetch(AYAH_COUNTS_URL)).json()) as { suras: SuraCountMeta[] };
+      this.suraMeta = meta.suras;
+    }
+    return this.suraMeta;
+  }
+
+  private async texts(): Promise<string[]> {
+    if (!this.quranTexts) {
+      this.quranTexts = (await (await fetch(QURAN_TEXT_URL)).json()) as string[];
+    }
+    return this.quranTexts;
+  }
+
+  private async counts(): Promise<number[]> {
+    return (await this.surasMeta()).map((s) => s.ayas);
   }
 
   private path(apiId: number, sura: number): string {
@@ -496,4 +582,112 @@ export function cleanHtml(html: string): string {
     .replace(/&amp;/g, '&')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+}
+
+function normForMatch(s: string): string {
+  return s
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[^\u0621-\u064A\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function cleanShamela(html: string): string {
+  return cleanHtml(html)
+    // Shamela printed volume/page markers like "(1/52)" or "(7/266)".
+    .replace(/\(\d+\/\d+\)/g, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * Parses the public-domain Shamela HTML edition of Al-Bahr al-Madid (Ibn Ajibah, archive.org/details/1036Htm):
+ * Suras 1–54 carry explicit "[سورة … (S) : …]" ayah markers; Suras 55–114 carry per-sura headings and are
+ * aligned monotonically to ayat by their "{…}" Quran quotations against [quranTexts].
+ */
+export function parseShamelaAjibahHtml(
+  html: string,
+  surasMeta: readonly SuraCountMeta[],
+  quranTexts: readonly string[],
+): string[][] {
+  const suras = surasMeta.map((s) => Array.from({ length: s.ayas }, () => ''));
+  const last54 = html.lastIndexOf('(54)');
+  const tailStart = last54 >= 0 ? html.indexOf('<hr', last54) : -1;
+  const part1Text = cleanShamela(tailStart >= 0 ? html.slice(0, tailStart) : html);
+
+  const markerRe = /\[سورة\s+[^\]]*?\((\d{1,3})\)\s*:\s*([^\]]+)\]/g;
+  const hits = [...part1Text.matchAll(markerRe)];
+  for (let i = 0; i < hits.length; i++) {
+    const m = hits[i];
+    const s = Number(m[1]);
+    const ayaMatch = /(\d{1,3})/.exec(m[2]);
+    if (!ayaMatch || s < 1 || s > surasMeta.length) continue;
+    const a = Number(ayaMatch[1]);
+    if (a < 1 || a > surasMeta[s - 1].ayas) continue;
+    const start = m.index! + m[0].length;
+    const end = i + 1 < hits.length ? hits[i + 1].index! : part1Text.length;
+    const body = part1Text.slice(start, end).trim();
+    if (!body) continue;
+    suras[s - 1][a - 1] = suras[s - 1][a - 1] ? `${suras[s - 1][a - 1]}\n\n${body}` : body;
+  }
+
+  if (tailStart < 0) return suras;
+  const tailHtml = html.slice(tailStart);
+  const headRe = /(?:<hr[^>]*><p>|<br><br>)(سورة\s+[^<\n]{2,30})<br>/gi;
+  const heads = [...tailHtml.matchAll(headRe)];
+
+  for (let idx = 0; idx < heads.length && 55 + idx <= surasMeta.length; idx++) {
+    const s = 55 + idx;
+    const sMeta = surasMeta[s - 1];
+    const bodyStart = heads[idx].index! + heads[idx][0].length;
+    const bodyEnd = idx + 1 < heads.length ? heads[idx + 1].index! : tailHtml.length;
+    const bodyText = cleanShamela(tailHtml.slice(bodyStart, bodyEnd));
+    if (!bodyText) continue;
+
+    const ayahVariants = Array.from({ length: sMeta.ayas }, (_, a) => {
+      const raw = quranTexts[sMeta.start + a] ?? '';
+      const stripped = a === 0 && s !== 1 && s !== 9
+        ? raw.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ\s*/, '')
+        : raw;
+      // Uthmani script writes dagger alif (ـٰ) for words like الإِنسَـٰن (الإنسان) and الرَّحْمَـٰن (الرحمن).
+      const plain = normForMatch(stripped);
+      const expanded = normForMatch(stripped.replace(/\u0670/g, 'ا'));
+      return expanded !== plain ? [plain, expanded] : [plain];
+    });
+
+    const paras = bodyText.split('\n').map((p) => p.trim()).filter(Boolean);
+    const buckets: string[][] = Array.from({ length: sMeta.ayas }, () => []);
+    let curAya = 0;
+
+    for (const p of paras) {
+      if (buckets[0].length > 0) {
+        const quotes = [...p.matchAll(/\{([^}]{4,120})\}/g)]
+          .map((m) => normForMatch(m[1]))
+          .filter((q) => q.split(' ').length >= 2);
+        if (quotes.length) {
+          const q = quotes[0];
+          for (let a = curAya; a < Math.min(sMeta.ayas, curAya + 8); a++) {
+            const hit = ayahVariants[a].some(
+              (an) => an && (an.includes(q) || (q.length >= 12 && q.includes(an) && an.length >= 6)),
+            );
+            if (hit) {
+              if (a > curAya) curAya = a;
+              break;
+            }
+          }
+        }
+      }
+      buckets[curAya].push(p);
+    }
+
+    for (let a = 0; a < sMeta.ayas; a++) {
+      if (buckets[a].length) suras[s - 1][a] = buckets[a].join('\n\n');
+    }
+  }
+  return suras;
 }

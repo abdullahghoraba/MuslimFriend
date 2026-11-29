@@ -1,4 +1,4 @@
-import { REMOTE_TAFSIRS, parseTafsirFile, spa5kToAyat } from './tafsir-library.service';
+import { REMOTE_TAFSIRS, parseShamelaAjibahHtml, parseTafsirFile, spa5kToAyat } from './tafsir-library.service';
 
 describe('spa5kToAyat', () => {
   it('keeps a passage repeated over several ayat on the first one only', () => {
@@ -15,10 +15,51 @@ describe('spa5kToAyat', () => {
 });
 
 describe('REMOTE_TAFSIRS', () => {
-  it('has unique ids and every open-dataset entry names its folder', () => {
+  it('has unique ids and every open-dataset or archive entry names its source', () => {
     const ids = REMOTE_TAFSIRS.map((t) => t.apiId);
     expect(new Set(ids).size).toBe(ids.length);
     expect(REMOTE_TAFSIRS.filter((t) => t.provider === 'spa5k').every((t) => !!t.slug)).toBe(true);
+    expect(REMOTE_TAFSIRS.filter((t) => t.provider === 'archive').every((t) => !!t.archiveUrl?.startsWith('https://archive.org/'))).toBe(true);
+    expect(REMOTE_TAFSIRS.some((t) => t.apiId === 700_003 && t.nameAr.includes('روح المعاني'))).toBe(true);
+    expect(REMOTE_TAFSIRS.some((t) => t.apiId === 700_032 && t.nameAr.includes('ابن عجيبة'))).toBe(true);
+  });
+});
+
+describe('parseShamelaAjibahHtml', () => {
+  it('parses Suras 1–54 by Shamela markers and Suras 55+ by headings and Quran quotes', () => {
+    const meta = Array.from({ length: 56 }, (_, i) => ({ start: i * 3, ayas: 3 }));
+    const texts = Array.from({ length: 56 * 3 }, () => '');
+    texts[54 * 3 + 0] = 'ٱلرَّحْمَـٰنُ عَلَّمَ ٱلْقُرْءَانَ';
+    texts[54 * 3 + 1] = 'خَلَقَ ٱلْإِنسَـٰنَ';
+    texts[54 * 3 + 2] = 'عَلَّمَهُ ٱلْبَيَانَ';
+    texts[55 * 3 + 0] = 'إِذَا وَقَعَتِ ٱلْوَاقِعَةُ';
+    texts[55 * 3 + 1] = 'لَيْسَ لِوَقْعَتِهَا كَاذِبَةٌ';
+
+    const html = [
+      '<p>[سورة الفاتحة (1) : آية 1]<br>تفسير البسملة (1/52)</p>',
+      '<p>[سورة الفاتحة (1) : الآيات 2 الى 3]<br>تفسير الحمد</p>',
+      '<p>[سورة القمر (54) : آية 1]<br>اقتربت الساعة (5/537)</p>',
+      '<hr width="95%" color="#000080"><p>سورة الرحمن<br>',
+      'يقول الحق: {الرحمن علم القرآن} تفسير الأولى (7/266)<br>',
+      'ثم قال: {خلق الإنسان} تفسير الثانية<br>',
+      '{علمه البيان} تفسير الثالثة</p>',
+      '<br><br>سورة الواقعة<br>',
+      'مقدمة: {ليس لوقعتها كاذبة} تبدأ عند الآية الأولى حتى لا تفرغ الأولى<br>',
+      'تفصيل: {ليس لوقعتها كاذبة} تفسير الثانية',
+    ].join('');
+
+    const out = parseShamelaAjibahHtml(html, meta, texts);
+    expect(out[0][0]).toBe('تفسير البسملة');
+    expect(out[0][1]).toBe('تفسير الحمد');
+    expect(out[0][2]).toBe('');
+    expect(out[53][0]).toBe('اقتربت الساعة');
+    expect(out[54][0]).toContain('تفسير الأولى');
+    expect(out[54][0]).not.toContain('(7/266)');
+    expect(out[54][1]).toContain('تفسير الثانية');
+    expect(out[54][2]).toContain('تفسير الثالثة');
+    // First paragraph of Sura 56 stays on aya 1 even if it quotes aya 2
+    expect(out[55][0]).toContain('تبدأ عند الآية الأولى');
+    expect(out[55][1]).toContain('تفسير الثانية');
   });
 });
 
@@ -55,5 +96,39 @@ describe('parseTafsirFile', () => {
     expect(() => parseTafsirFile('not json', counts)).toThrow('not-json');
     expect(() => parseTafsirFile('[1,2]', counts)).toThrow('bad-format');
     expect(() => parseTafsirFile('{"1:1": ""}', counts)).toThrow('empty');
+  });
+});
+
+describe('passage tafsir (في ظلال القرآن) split per ayah', () => {
+  const passage = [
+    '(1) سورة الفاتحة مكيّة وآياتها سبع',
+    '',
+    '[سورة الفاتحة (1) : الآيات 1 الى 7]',
+    'بِسْمِ اللَّهِ الرَّحْمنِ الرَّحِيمِ (1)',
+    'الْحَمْدُ لِلَّهِ رَبِّ الْعالَمِينَ (2) الرَّحْمنِ الرَّحِيمِ (3) مالِكِ يَوْمِ الدِّينِ (4) إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ (5)',
+    'اهْدِنَا الصِّراطَ الْمُسْتَقِيمَ (6) صِراطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلا الضَّالِّينَ (7)',
+    'يردد المسلم هذه السورة، وفيها «اهْدِنَا الصِّراطَ الْمُسْتَقِيمَ» في كل ركعة.',
+    'ويجيء التوجه إلى الله بالحمد: «الْحَمْدُ لِلَّهِ رَبِّ الْعالَمِينَ» .. شرح الحمد.',
+    'ثم تجيء الكلية الثالثة:',
+    '«مالِكِ يَوْمِ الدِّينِ» .. شرح الملك. 2- «إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ» .. شرح العبادة.',
+    'وتتمة عن العبادة.',
+  ].join('\n');
+
+  it('files each paragraph under the ayah it quotes, keeps the opening with ayah 1 and ignores out-of-order quotes', () => {
+    const t = parseTafsirFile(JSON.stringify({ type: 'al-uns-billah-tafsir', name: 'في ظلال القرآن', ayahs: { '1:1': passage } }), counts);
+    const f = t.suras[0];
+    expect(f[0]).toContain('سورة الفاتحة مكيّة');
+    // The opening quotes ayah 6 before the commentary reaches it: it stays with ayah 1.
+    expect(f[0]).toContain('يردد المسلم');
+    expect(f[0]).not.toContain('(2)');
+    expect(f[1]).toContain('شرح الحمد');
+    expect(f[2]).toBe('');
+    // "ثم تجيء الكلية الثالثة:" goes with the quote it introduces.
+    expect(f[3]).toContain('ثم تجيء الكلية الثالثة:');
+    expect(f[3]).toContain('شرح الملك');
+    expect(f[4]).toContain('شرح العبادة');
+    expect(f[4]).toContain('وتتمة عن العبادة');
+    expect(f[5]).toBe('');
+    expect(t.filled).toBe(4);
   });
 });
