@@ -602,7 +602,15 @@
     "printZoomHint": "Basılı sayfa, kâğıt mushaftaki gibi her zaman ekranı doldurur ve ayetleri yer değiştirmez. Yazı boyutu akan metinde geçerlidir.",
     "printOffline": "Bu basılı sayfa ilk açılışta internet gerektirir; akan metin gösteriliyor.",
     "backTo": "{{page}}. sayfaya dön",
-    "glanceTitle": "Tefsîr el-Müyesser:"
+    "glanceTitle": "Tefsîr el-Müyesser:",
+    "sheetDisplay": "Görünüm",
+    "sheetListen": "Dinleme",
+    "orderActions": "Ayet düğmelerinin sırası",
+    "orderActionsShort": "Sırala",
+    "orderActionsSub": "Ayete dokununca önce görünenler",
+    "orderActionsHint": "Her düğmeyi tutamağından sürükleyerek istediğiniz sıraya koyun. İlk {{n}} düğme ayete dokununca hemen görünür, diğerleri “Daha fazla” altındadır.",
+    "orderActionsShownEnd": "Buraya kadar hemen görünür",
+    "orderActionsReset": "Varsayılan sırayı geri yükle"
   },
   "quran": {
     "title": "Kuran",

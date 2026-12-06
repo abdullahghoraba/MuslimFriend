@@ -21,71 +21,11 @@
       </ion-button>
       <ion-button (click)="settingsOpen.set(!settingsOpen())" [attr.aria-expanded]="settingsOpen()"
                   [attr.aria-label]="'mushaf.viewSettings' | translate">
-        <ion-icon slot="icon-only" name="text-outline" aria-hidden="true" />
+        <ion-icon slot="icon-only" name="settings-outline" aria-hidden="true" />
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
 
-  @if (settingsOpen()) {
-    <ion-toolbar class="view-settings">
-      <div class="settings-grid">
-        <ion-segment [value]="theme()" (ionChange)="setTheme($event.detail.value)" [attr.aria-label]="'mushaf.theme' | translate">
-          <ion-segment-button value="paper"><ion-label>{{ 'mushaf.paper' | translate }}</ion-label></ion-segment-button>
-          <ion-segment-button value="sepia"><ion-label>{{ 'mushaf.sepia' | translate }}</ion-label></ion-segment-button>
-          <ion-segment-button value="night"><ion-label>{{ 'mushaf.night' | translate }}</ion-label></ion-segment-button>
-        </ion-segment>
-        <ion-range [min]="0.8" [max]="1.8" [step]="0.05" [value]="quranScale()" (ionChange)="setScale($event)"
-                   [attr.aria-label]="'reader.fontSize' | translate">
-          <ion-button slot="start" fill="clear" (click)="stepScale(-0.05)" [attr.aria-label]="'common.smaller' | translate">
-            <ion-icon slot="icon-only" name="remove-outline" aria-hidden="true" />
-          </ion-button>
-          <ion-button slot="end" fill="clear" (click)="stepScale(0.05)" [attr.aria-label]="'common.larger' | translate">
-            <ion-icon slot="icon-only" name="add-outline" aria-hidden="true" />
-          </ion-button>
-        </ion-range>
-        <button type="button" class="reciter-pick" (click)="nav.navigateForward('/mushaf-editions')">
-          <span>{{ 'editions.mushaf' | translate }}</span>
-          <strong>{{ editionName() }}</strong>
-          <ion-icon name="chevron-down" aria-hidden="true" />
-        </button>
-        @if (madinahPlain()) {
-          <ion-segment class="view-mode" [value]="madinahView()" (ionChange)="setMadinahView($event.detail.value)"
-                       [attr.aria-label]="'mushaf.viewMode' | translate">
-            <ion-segment-button value="flow"><ion-label>{{ 'mushaf.viewFlow' | translate }}</ion-label></ion-segment-button>
-            <ion-segment-button value="print"><ion-label>{{ 'mushaf.viewPrint' | translate }}</ion-label></ion-segment-button>
-          </ion-segment>
-          @if (madinahView() === 'print') {
-            <p class="view-hint">{{ 'mushaf.printZoomHint' | translate }}</p>
-          }
-        }
-        @if (tajweed()) {
-          <div class="tj-legend" lang="ar" dir="rtl">
-            @for (r of tajweedLegend; track r.rule) { <span [class]="'tj-' + r.rule">● {{ r.ar }}</span> }
-          </div>
-        }
-        <button type="button" class="reciter-pick" (click)="pickReciter()">
-          <span>{{ 'mushaf.reciter' | translate }}</span>
-          <strong>{{ reciterName(recitation.prefs().reciterId) }}</strong>
-          <ion-icon name="chevron-down" aria-hidden="true" />
-        </button>
-        <div class="row-actions">
-          <ion-button size="small" fill="outline" (click)="playPage()">
-            <ion-icon slot="start" name="play" aria-hidden="true" />{{ 'mushaf.playPage' | translate }}
-          </ion-button>
-          @if (recitation.download(); as d) {
-            <ion-button size="small" fill="clear" (click)="recitation.cancelSuraDownload()">
-              <ion-spinner name="crescent" />
-              {{ d.done }}/{{ d.total }} · {{ 'common.cancel' | translate }}
-            </ion-button>
-          } @else {
-            <ion-button size="small" fill="clear" (click)="download()">
-              <ion-icon slot="start" name="cloud-download-outline" aria-hidden="true" />{{ 'mushaf.downloadSura' | translate }}
-            </ion-button>
-          }
-        </div>
-      </div>
-    </ion-toolbar>
-  }
 </ion-header>
 
 <!-- The printed page always fits the screen: it never scrolls. -->
@@ -249,23 +189,21 @@
     <!-- The actions used most, then «more» for the others: a grid that opens in the bar (nothing hidden off its edge). -->
     <div class="ayah-actions main" role="toolbar" [attr.aria-label]="'mushaf.ayahActions' | translate">
       <button type="button" class="close-ayah" (click)="selected.set(null)" [attr.aria-label]="'common.close' | translate"><ion-icon name="close-outline" aria-hidden="true" /><span>{{ 'common.close' | translate }}</span></button>
-      <button type="button" (click)="openTafsir()"><ion-icon name="book-outline" aria-hidden="true" /><span>{{ 'mushaf.tafsir' | translate }}</span></button>
-      <button type="button" (click)="playFromSelected()"><ion-icon name="play" aria-hidden="true" /><span>{{ 'mushaf.listen' | translate }}</span></button>
-      <button type="button" (click)="popColors.set(!popColors())" [class.on]="popColors()"><ion-icon name="color-palette-outline" aria-hidden="true" /><span>{{ 'mushaf.highlight' | translate }}</span></button>
-      <button type="button" (click)="copy()"><ion-icon name="copy-outline" aria-hidden="true" /><span>{{ 'mushaf.copy' | translate }}</span></button>
-      <button type="button" (click)="shareAyah()"><ion-icon name="share-social-outline" aria-hidden="true" /><span>{{ 'common.share' | translate }}</span></button>
-      <button type="button" class="more" (click)="popMore.set(!popMore())" [class.on]="popMore()" [attr.aria-expanded]="popMore()"><span class="more-icon"><ion-icon [name]="popMore() ? 'chevron-up' : 'grid-outline'" aria-hidden="true" />@if (!popMore()) {<span class="badge" aria-hidden="true">+8</span>}</span><span>{{ 'tabs.more' | translate }}</span></button>
+      @for (a of ayahActions.shown(); track a.id) {
+        <button type="button" (click)="runAction(a.id)" [class.on]="a.id === 'highlight' && popColors()">
+          <ion-icon [name]="a.id === 'star' && isStarred(sel) ? 'star' : a.icon" aria-hidden="true" /><span>{{ a.label | translate }}</span>
+        </button>
+      }
+      <button type="button" class="more" (click)="popMore.set(!popMore())" [class.on]="popMore()" [attr.aria-expanded]="popMore()"><span class="more-icon"><ion-icon [name]="popMore() ? 'chevron-up' : 'grid-outline'" aria-hidden="true" />@if (!popMore()) {<span class="badge" aria-hidden="true">+{{ ayahActions.more().length }}</span>}</span><span>{{ 'tabs.more' | translate }}</span></button>
     </div>
     @if (popMore()) {
       <div class="ayah-actions rest" role="group">
-        <button type="button" (click)="openWords()"><ion-icon name="language-outline" aria-hidden="true" /><span>{{ 'mushaf.wordByWord' | translate }}</span></button>
-        <button type="button" (click)="repeatSelected()"><ion-icon name="repeat-outline" aria-hidden="true" /><span>{{ 'mushaf.repeatAction' | translate }}</span></button>
-        <button type="button" (click)="bookmark()"><ion-icon name="bookmark-outline" aria-hidden="true" /><span>{{ 'mushaf.bookmark' | translate }}</span></button>
-        <button type="button" (click)="markReading()"><ion-icon name="bookmark" aria-hidden="true" /><span>{{ 'mushaf.readingMark' | translate }}</span></button>
-        <button type="button" (click)="toggleStar()"><ion-icon [name]="isStarred(sel) ? 'star' : 'star-outline'" aria-hidden="true" /><span>{{ 'mushaf.star' | translate }}</span></button>
-        <button type="button" (click)="editNote()"><ion-icon name="document-text-outline" aria-hidden="true" /><span>{{ 'mushaf.note' | translate }}</span></button>
-        <button type="button" (click)="hifzAction()"><ion-icon name="school-outline" aria-hidden="true" /><span>{{ 'mushaf.hifz' | translate }}</span></button>
-        <button type="button" (click)="openTasmee()"><ion-icon name="ear-outline" aria-hidden="true" /><span>{{ 'tasmee.short' | translate }}</span></button>
+        @for (a of ayahActions.more(); track a.id) {
+          <button type="button" (click)="runAction(a.id)" [class.on]="a.id === 'highlight' && popColors()">
+            <ion-icon [name]="a.id === 'star' && isStarred(sel) ? 'star' : a.icon" aria-hidden="true" /><span>{{ a.label | translate }}</span>
+          </button>
+        }
+        <button type="button" class="order" (click)="orderActions()"><ion-icon name="swap-vertical-outline" aria-hidden="true" /><span>{{ 'mushaf.orderActionsShort' | translate }}</span></button>
       </div>
     }
   </div>
@@ -293,23 +231,24 @@
       }
       <!-- The actions used most, then «more» for the others and the colours (nothing hidden off the edge). -->
       <div class="ayah-actions main" role="toolbar" [attr.aria-label]="'mushaf.ayahActions' | translate">
-        <button type="button" (click)="openTafsir()"><ion-icon name="book-outline" aria-hidden="true" /><span>{{ 'mushaf.tafsir' | translate }}</span></button>
-        <button type="button" (click)="playFromSelected()"><ion-icon name="play" aria-hidden="true" /><span>{{ 'mushaf.listen' | translate }}</span></button>
-        <button type="button" (click)="copy()"><ion-icon name="copy-outline" aria-hidden="true" /><span>{{ 'mushaf.copy' | translate }}</span></button>
-        <button type="button" (click)="shareAyah()"><ion-icon name="share-social-outline" aria-hidden="true" /><span>{{ 'common.share' | translate }}</span></button>
-        <button type="button" class="more" (click)="popMore.set(!popMore())" [class.on]="popMore()" [attr.aria-expanded]="popMore()"><span class="more-icon"><ion-icon [name]="popMore() ? 'chevron-down' : 'grid-outline'" aria-hidden="true" />@if (!popMore()) {<span class="badge" aria-hidden="true">+8</span>}</span><span>{{ 'tabs.more' | translate }}</span></button>
+        @for (a of ayahActions.shown(); track a.id) {
+          <button type="button" (click)="runAction(a.id)" [class.on]="a.id === 'highlight' && popColors()">
+            <ion-icon [name]="a.id === 'star' && isStarred(sel) ? 'star' : a.icon" aria-hidden="true" /><span>{{ a.label | translate }}</span>
+          </button>
+        }
+        <button type="button" class="more" (click)="popMore.set(!popMore())" [class.on]="popMore()" [attr.aria-expanded]="popMore()"><span class="more-icon"><ion-icon [name]="popMore() ? 'chevron-down' : 'grid-outline'" aria-hidden="true" />@if (!popMore()) {<span class="badge" aria-hidden="true">+{{ ayahActions.more().length }}</span>}</span><span>{{ 'tabs.more' | translate }}</span></button>
       </div>
       @if (popMore()) {
         <div class="ayah-actions rest" role="group">
-          <button type="button" (click)="openWords()"><ion-icon name="language-outline" aria-hidden="true" /><span>{{ 'mushaf.wordByWord' | translate }}</span></button>
-          <button type="button" (click)="repeatSelected()"><ion-icon name="repeat-outline" aria-hidden="true" /><span>{{ 'mushaf.repeatAction' | translate }}</span></button>
-          <button type="button" (click)="bookmark()"><ion-icon name="bookmark-outline" aria-hidden="true" /><span>{{ 'mushaf.bookmark' | translate }}</span></button>
-          <button type="button" (click)="hifzAction()"><ion-icon name="school-outline" aria-hidden="true" /><span>{{ 'mushaf.hifz' | translate }}</span></button>
-          <button type="button" (click)="openTasmee()"><ion-icon name="ear-outline" aria-hidden="true" /><span>{{ 'tasmee.short' | translate }}</span></button>
-          <button type="button" (click)="markReading()"><ion-icon name="bookmark" aria-hidden="true" /><span>{{ 'mushaf.readingMark' | translate }}</span></button>
-          <button type="button" (click)="toggleStar()"><ion-icon [name]="isStarred(sel) ? 'star' : 'star-outline'" aria-hidden="true" /><span>{{ 'mushaf.star' | translate }}</span></button>
-          <button type="button" (click)="editNote()"><ion-icon name="document-text-outline" aria-hidden="true" /><span>{{ 'mushaf.note' | translate }}</span></button>
+          @for (a of ayahActions.more(); track a.id) {
+            <button type="button" (click)="runAction(a.id)" [class.on]="a.id === 'highlight' && popColors()">
+              <ion-icon [name]="a.id === 'star' && isStarred(sel) ? 'star' : a.icon" aria-hidden="true" /><span>{{ a.label | translate }}</span>
+            </button>
+          }
+          <button type="button" class="order" (click)="orderActions()"><ion-icon name="swap-vertical-outline" aria-hidden="true" /><span>{{ 'mushaf.orderActionsShort' | translate }}</span></button>
         </div>
+      }
+      @if (popColors()) {
         <div class="colors" role="group" [attr.aria-label]="'mushaf.highlight' | translate">
           @for (c of colors; track c.id) {
             <button type="button" class="swatch" [style.background]="c.hex" (click)="highlight(c.id)"
@@ -328,7 +267,7 @@
           </button>
         </div>
         <ion-button fill="clear" (click)="recitation.previous()" [attr.aria-label]="'mushaf.prevAyah' | translate">
-          <ion-icon slot="icon-only" [name]="lang() === 'ar' ? 'play-skip-forward' : 'play-skip-back'" aria-hidden="true" />
+          <ion-icon slot="icon-only" [name]="rtl() ? 'play-skip-forward' : 'play-skip-back'" aria-hidden="true" />
         </ion-button>
         <ion-button fill="clear" (click)="recitation.toggle()" [attr.aria-label]="(recitation.playing() ? 'mushaf.pause' : 'mushaf.listen') | translate">
           @if (recitation.loading()) {
@@ -338,7 +277,7 @@
           }
         </ion-button>
         <ion-button fill="clear" (click)="recitation.next()" [attr.aria-label]="'mushaf.nextAyah' | translate">
-          <ion-icon slot="icon-only" [name]="lang() === 'ar' ? 'play-skip-back' : 'play-skip-forward'" aria-hidden="true" />
+          <ion-icon slot="icon-only" [name]="rtl() ? 'play-skip-back' : 'play-skip-forward'" aria-hidden="true" />
         </ion-button>
         <ion-select class="small-select" interface="popover" [value]="recitation.prefs().repeatEach"
                     (ionChange)="recitation.setPrefs({ repeatEach: $event.detail.value })" [attr.aria-label]="'mushaf.repeat' | translate">
@@ -376,3 +315,112 @@
     </div>
   </ion-footer>
 }
+
+<!-- «إعدادات القراءة»: a sheet over the page, in the page's own colours, grouped so each choice is easy to find. -->
+<ion-modal class="reading-sheet" [class.theme-paper]="theme() === 'paper'" [class.theme-sepia]="theme() === 'sepia'"
+           [class.theme-night]="theme() === 'night'" [isOpen]="settingsOpen()" (didDismiss)="settingsOpen.set(false)"
+           [breakpoints]="[0, 0.72, 1]" [initialBreakpoint]="0.72" [handle]="true">
+  <ng-template>
+    <div class="qs">
+      <header class="qs-head">
+        <h2>{{ 'mushaf.viewSettings' | translate }}</h2>
+        <button type="button" class="qs-close" (click)="settingsOpen.set(false)" [attr.aria-label]="'common.close' | translate">
+          <ion-icon name="close-outline" aria-hidden="true" />
+        </button>
+      </header>
+
+      <section class="qs-card" [attr.aria-label]="'mushaf.sheetDisplay' | translate">
+        <h3>{{ 'mushaf.sheetDisplay' | translate }}</h3>
+
+        <p class="qs-label">{{ 'mushaf.theme' | translate }}</p>
+        <div class="swatches" role="radiogroup" [attr.aria-label]="'mushaf.theme' | translate">
+          @for (t of themes; track t) {
+            <button type="button" role="radio" [class]="'swatch theme-' + t" [class.on]="theme() === t"
+                    [attr.aria-checked]="theme() === t" (click)="setTheme(t)">
+              <span class="sheet" aria-hidden="true">
+                <span class="ink" lang="ar">بِسۡمِ ٱللَّهِ</span>
+                <span class="rule"></span><span class="rule short"></span>
+              </span>
+              <span class="name">{{ 'mushaf.' + t | translate }}</span>
+              @if (theme() === t) { <ion-icon class="tick" name="checkmark-circle" aria-hidden="true" /> }
+            </button>
+          }
+        </div>
+
+        @if (madinahPlain()) {
+          <p class="qs-label">{{ 'mushaf.viewMode' | translate }}</p>
+          <div class="modes" role="radiogroup" [attr.aria-label]="'mushaf.viewMode' | translate">
+            <button type="button" role="radio" class="mode" [class.on]="madinahView() === 'flow'"
+                    [attr.aria-checked]="madinahView() === 'flow'" (click)="setMadinahView('flow')">
+              <ion-icon name="document-text-outline" aria-hidden="true" />
+              <span>{{ 'mushaf.viewFlow' | translate }}</span>
+            </button>
+            <button type="button" role="radio" class="mode" [class.on]="madinahView() === 'print'"
+                    [attr.aria-checked]="madinahView() === 'print'" (click)="setMadinahView('print')">
+              <ion-icon name="book-outline" aria-hidden="true" />
+              <span>{{ 'mushaf.viewPrint' | translate }}</span>
+            </button>
+          </div>
+        }
+
+        @if (madinahPlain() && madinahView() === 'print') {
+          <p class="qs-hint">{{ 'mushaf.printZoomHint' | translate }}</p>
+        } @else {
+          <p class="qs-label">{{ 'reader.fontSize' | translate }}</p>
+          <div class="size">
+            <button type="button" class="step" (click)="stepScale(-0.05)" [attr.aria-label]="'common.smaller' | translate">
+              <span aria-hidden="true">أ</span>
+            </button>
+            <ion-range [min]="0.8" [max]="1.8" [step]="0.05" [value]="quranScale()" (ionChange)="setScale($event)"
+                       [attr.aria-label]="'reader.fontSize' | translate" />
+            <button type="button" class="step big" (click)="stepScale(0.05)" [attr.aria-label]="'common.larger' | translate">
+              <span aria-hidden="true">أ</span>
+            </button>
+          </div>
+        }
+
+        @if (tajweed()) {
+          <div class="tj-legend" lang="ar" dir="rtl">
+            @for (r of tajweedLegend; track r.rule) { <span [class]="'tj-' + r.rule">● {{ r.ar }}</span> }
+          </div>
+        }
+      </section>
+
+      <section class="qs-card">
+        <button type="button" class="qs-row" (click)="settingsOpen.set(false); nav.navigateForward('/mushaf-editions')">
+          <ion-icon class="lead" name="library-outline" aria-hidden="true" />
+          <span class="txt"><span class="k">{{ 'editions.mushaf' | translate }}</span><strong>{{ editionName() }}</strong></span>
+          <ion-icon class="chev" name="chevron-forward" aria-hidden="true" />
+        </button>
+        <button type="button" class="qs-row" (click)="orderActions()">
+          <ion-icon class="lead" name="swap-vertical-outline" aria-hidden="true" />
+          <span class="txt"><strong>{{ 'mushaf.orderActions' | translate }}</strong><span class="k">{{ 'mushaf.orderActionsSub' | translate }}</span></span>
+          <ion-icon class="chev" name="chevron-forward" aria-hidden="true" />
+        </button>
+      </section>
+
+      <section class="qs-card" [attr.aria-label]="'mushaf.sheetListen' | translate">
+        <h3>{{ 'mushaf.sheetListen' | translate }}</h3>
+        <button type="button" class="qs-row" (click)="pickReciter()">
+          <ion-icon class="lead" name="headset-outline" aria-hidden="true" />
+          <span class="txt"><span class="k">{{ 'mushaf.reciter' | translate }}</span><strong>{{ reciterName(recitation.prefs().reciterId) }}</strong></span>
+          <ion-icon class="chev" name="chevron-forward" aria-hidden="true" />
+        </button>
+        <div class="qs-actions">
+          <button type="button" class="act primary" (click)="settingsOpen.set(false); playPage()">
+            <ion-icon name="play" aria-hidden="true" />{{ 'mushaf.playPage' | translate }}
+          </button>
+          @if (recitation.download(); as d) {
+            <button type="button" class="act" (click)="recitation.cancelSuraDownload()">
+              <ion-spinner name="crescent" />{{ d.done }}/{{ d.total }} · {{ 'common.cancel' | translate }}
+            </button>
+          } @else {
+            <button type="button" class="act" (click)="download()">
+              <ion-icon name="cloud-download-outline" aria-hidden="true" />{{ 'mushaf.downloadSura' | translate }}
+            </button>
+          }
+        </div>
+      </section>
+    </div>
+  </ng-template>
+</ion-modal>

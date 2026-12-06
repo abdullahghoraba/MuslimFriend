@@ -602,7 +602,15 @@
     "printZoomHint": "The printed page always fills the screen, as in a paper mushaf, and its ayat never move. The text size applies to the flowing view.",
     "printOffline": "This printed page needs the internet the first time it opens, so the flowing text is shown.",
     "backTo": "Back to page {{page}}",
-    "glanceTitle": "Tafsir al-Muyassar:"
+    "glanceTitle": "Tafsir al-Muyassar:",
+    "sheetDisplay": "Display",
+    "sheetListen": "Listening",
+    "orderActions": "Order ayah buttons",
+    "orderActionsShort": "Order",
+    "orderActionsSub": "What shows first when you tap an ayah",
+    "orderActionsHint": "Drag each button by its handle to put them in the order you like. The first {{n}} show at once when you tap an ayah; the rest are under “More”.",
+    "orderActionsShownEnd": "Shown at once up to here",
+    "orderActionsReset": "Restore the original order"
   },
   "quran": {
     "title": "Quran",

@@ -602,7 +602,15 @@
     "printZoomHint": "印刷页始终像纸质经本一样铺满屏幕，经文位置不变。字体大小适用于连续文本视图。",
     "printOffline": "此印刷页面首次打开需要联网，因此显示连续文本。",
     "backTo": "返回第 {{page}} 页",
-    "glanceTitle": "简明经注："
+    "glanceTitle": "简明经注：",
+    "sheetDisplay": "显示",
+    "sheetListen": "收听",
+    "orderActions": "经文按钮顺序",
+    "orderActionsShort": "排序",
+    "orderActionsSub": "点按经文时先显示的按钮",
+    "orderActionsHint": "按住每个按钮的拖动柄即可按您的习惯排序。前 {{n}} 个在点按经文时直接显示，其余在“更多”中。",
+    "orderActionsShownEnd": "到此为止直接显示",
+    "orderActionsReset": "恢复默认顺序"
   },
   "quran": {
     "title": "古兰经",

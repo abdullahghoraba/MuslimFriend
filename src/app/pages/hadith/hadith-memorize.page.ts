@@ -21,7 +21,7 @@ import { RecallTestComponent } from '../../shared/recall-test.component';
       <ion-toolbar>
         <ion-buttons slot="start">
           @if (open()) {
-            <ion-button (click)="close()" [attr.aria-label]="'common.back' | translate"><ion-icon slot="icon-only" [name]="rtl(lang()) ? 'chevron-forward' : 'chevron-back'" aria-hidden="true" /></ion-button>
+            <ion-button (click)="close()" [attr.aria-label]="'common.back' | translate"><ion-icon slot="icon-only" name="chevron-back" aria-hidden="true" /></ion-button>
           } @else {
             <ion-back-button defaultHref="/hadith" [text]="''" [attr.aria-label]="'common.back' | translate" />
           }

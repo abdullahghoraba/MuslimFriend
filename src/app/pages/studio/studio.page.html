@@ -85,7 +85,7 @@
     <section class="controls">
       @if (sura() && state() !== 'idle') {
         <button type="button" class="round small" (click)="prevAyah()" [attr.aria-label]="'studio.prevAyah' | translate">
-          <ion-icon name="chevron-forward" aria-hidden="true" />
+          <ion-icon name="chevron-back" aria-hidden="true" />
         </button>
       } @else if (imported() && state() === 'idle') {
         <button type="button" class="round small" (click)="cancelImport()" [attr.aria-label]="'studio.importCancel' | translate">
@@ -115,7 +115,7 @@
       @if (state() === 'recording' || state() === 'paused') {
         @if (sura()) {
           <button type="button" class="round small" (click)="nextAyah()" [attr.aria-label]="'studio.nextAyah' | translate">
-            <ion-icon name="chevron-back" aria-hidden="true" />
+            <ion-icon name="chevron-forward" aria-hidden="true" />
           </button>
         } @else {
           <button type="button" class="round small" (click)="togglePause()"

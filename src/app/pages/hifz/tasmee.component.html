@@ -318,9 +318,9 @@
         }
 
         <div class="ws-actions">
-          <button type="button" class="ws-step" [disabled]="at <= 0" (click)="stepWord(-1)" [attr.aria-label]="'tasmee.wsPrev' | translate"><ion-icon name="chevron-forward" aria-hidden="true" /></button>
+          <button type="button" class="ws-step" [disabled]="at <= 0" (click)="stepWord(-1)" [attr.aria-label]="'tasmee.wsPrev' | translate"><ion-icon name="chevron-back" aria-hidden="true" /></button>
           <button type="button" class="ws-listen" (click)="listen(w.ref)"><ion-icon name="play" aria-hidden="true" />{{ 'mushaf.listen' | translate }}</button>
-          <button type="button" class="ws-step" [disabled]="at < 0 || at >= list.length - 1" (click)="stepWord(1)" [attr.aria-label]="'tasmee.wsNext' | translate"><ion-icon name="chevron-back" aria-hidden="true" /></button>
+          <button type="button" class="ws-step" [disabled]="at < 0 || at >= list.length - 1" (click)="stepWord(1)" [attr.aria-label]="'tasmee.wsNext' | translate"><ion-icon name="chevron-forward" aria-hidden="true" /></button>
         </div>
       </section>
     }

@@ -602,7 +602,15 @@
     "printZoomHint": "Ukurasa uliochapishwa hujaza skrini kila wakati kama msahafu wa karatasi, na aya zake hazihami. Ukubwa wa maandishi ni kwa maandishi yanayofuatana.",
     "printOffline": "Ukurasa huu uliochapishwa unahitaji intaneti mara ya kwanza, hivyo maandishi mfululizo yanaonyeshwa.",
     "backTo": "Rudi ukurasa {{page}}",
-    "glanceTitle": "Tafsir al-Muyassar:"
+    "glanceTitle": "Tafsir al-Muyassar:",
+    "sheetDisplay": "Mwonekano",
+    "sheetListen": "Kusikiliza",
+    "orderActions": "Mpangilio wa vitufe vya aya",
+    "orderActionsShort": "Panga",
+    "orderActionsSub": "Kinachoonekana kwanza unapogusa aya",
+    "orderActionsHint": "Buruta kila kitufe kwa mshiko wake kuvipanga upendavyo. Vitufe {{n}} vya kwanza vinaonekana mara moja ukigusa aya; vingine viko kwenye «Zaidi».",
+    "orderActionsShownEnd": "Hadi hapa vinaonekana mara moja",
+    "orderActionsReset": "Rejesha mpangilio wa awali"
   },
   "quran": {
     "title": "Kurani",

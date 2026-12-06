@@ -602,7 +602,15 @@
     "printZoomHint": "La página impresa siempre llena la pantalla, como un mus’haf de papel, y sus aleyas no se mueven. El tamaño del texto se aplica al texto continuo.",
     "printOffline": "Esta página impresa necesita internet la primera vez; se muestra el texto continuo.",
     "backTo": "Volver a la página {{page}}",
-    "glanceTitle": "Tafsir al-Muyassar:"
+    "glanceTitle": "Tafsir al-Muyassar:",
+    "sheetDisplay": "Visualización",
+    "sheetListen": "Escuchar",
+    "orderActions": "Orden de los botones de la aleya",
+    "orderActionsShort": "Orden",
+    "orderActionsSub": "Lo que aparece primero al tocar una aleya",
+    "orderActionsHint": "Arrastra cada botón por su asa para ordenarlos a tu gusto. Los primeros {{n}} aparecen al tocar una aleya; el resto está en «Más».",
+    "orderActionsShownEnd": "Visibles directamente hasta aquí",
+    "orderActionsReset": "Restaurar el orden original"
   },
   "quran": {
     "title": "Corán",

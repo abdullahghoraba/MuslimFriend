@@ -602,7 +602,15 @@
     "printZoomHint": "Halaman cetak selalu memenuhi layar seperti mushaf kertas, dan ayat-ayatnya tidak berpindah. Ukuran teks berlaku untuk teks bersambung.",
     "printOffline": "Halaman cetak ini butuh internet saat pertama dibuka, jadi teks mengalir ditampilkan.",
     "backTo": "Kembali ke halaman {{page}}",
-    "glanceTitle": "Tafsir al-Muyassar:"
+    "glanceTitle": "Tafsir al-Muyassar:",
+    "sheetDisplay": "Tampilan",
+    "sheetListen": "Mendengarkan",
+    "orderActions": "Urutan tombol ayat",
+    "orderActionsShort": "Urutkan",
+    "orderActionsSub": "Yang tampil dulu saat ayat disentuh",
+    "orderActionsHint": "Seret tiap tombol dari pegangannya untuk mengurutkannya sesuka Anda. {{n}} tombol pertama langsung tampil saat ayat disentuh; sisanya ada di “Lainnya”.",
+    "orderActionsShownEnd": "Sampai sini langsung tampil",
+    "orderActionsReset": "Kembalikan urutan semula"
   },
   "quran": {
     "title": "Al-Qur'an",

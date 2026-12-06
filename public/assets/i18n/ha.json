@@ -602,7 +602,15 @@
     "printZoomHint": "Shafin da aka buga koyaushe yana cika allo kamar Alƙur’ani na takarda, ayoyinsa ba sa motsi. Girman rubutu na rubutu mai ci gaba ne.",
     "printOffline": "Wannan shafin bugu yana bukatar intanet a karon farko, don haka an nuna rubutu a jere.",
     "backTo": "Koma shafi na {{page}}",
-    "glanceTitle": "Tafsirin al-Muyassar:"
+    "glanceTitle": "Tafsirin al-Muyassar:",
+    "sheetDisplay": "Nuni",
+    "sheetListen": "Saurare",
+    "orderActions": "Jerin maɓallan aya",
+    "orderActionsShort": "Jera",
+    "orderActionsSub": "Abin da ke bayyana farko idan an taɓa aya",
+    "orderActionsHint": "Ja kowane maɓalli ta hannunsa don jera su yadda kake so. Na farko {{n}} suna bayyana nan take idan an taɓa aya; sauran suna cikin «Ƙari».",
+    "orderActionsShownEnd": "Har nan suna bayyana nan take",
+    "orderActionsReset": "Maido da jerin asali"
   },
   "quran": {
     "title": "Alƙur'ani",

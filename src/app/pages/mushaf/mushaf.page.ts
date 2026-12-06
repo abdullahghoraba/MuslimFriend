@@ -12,10 +12,8 @@ import {
   IonFooter,
   IonHeader,
   IonIcon,
-  IonLabel,
   IonRange,
-  IonSegment,
-  IonSegmentButton,
+  IonModal,
   IonSelect,
   IonSelectOption,
   IonSpinner,
@@ -40,7 +38,10 @@ import { SettingsService } from '../../core/services/settings.service';
 import { ShareService } from '../../core/services/share.service';
 import { TafsirSheetComponent } from './tafsir-sheet.component';
 import { SuraIntroSheetComponent } from './sura-intro-sheet.component';
+import { isRtl } from '../../core/models';
 import { ReadingScreenService } from '../../core/services/reading-screen.service';
+import { AyahActionId, AyahActionsService } from '../../core/services/ayah-actions.service';
+import { AyahActionsOrderComponent } from './ayah-actions-order.component';
 import { TafsirLibraryService } from '../../core/quran/tafsir-library.service';
 import { WordByWordSheetComponent } from './word-by-word-sheet.component';
 import { ReciterPickerComponent } from './reciter-picker.component';
@@ -98,7 +99,7 @@ const JUZ_WORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع',
   imports: [
     SearchSelectComponent,
     TranslatePipe, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonButton, IonIcon, IonContent,
-    IonFooter, IonRange, IonSegment, IonSegmentButton, IonLabel, IonSelect, SelectTextsDirective, IonSelectOption, IonSpinner, QcfFitDirective, SuraBannerComponent,
+    IonFooter, IonRange, IonSelect, SelectTextsDirective, IonSelectOption, IonSpinner, IonModal, QcfFitDirective, SuraBannerComponent,
   ],
   templateUrl: './mushaf.page.html',
   styleUrl: './mushaf.page.scss',
@@ -195,10 +196,13 @@ export class MushafPage {
     return !!f && f.sura === a.sura && f.aya === a.aya;
   }
   readonly settingsOpen = signal(false);
+  readonly themes: readonly MushafTheme[] = ['paper', 'sepia', 'night'];
   readonly theme = signal<MushafTheme>('paper');
   readonly quranScale = signal(1);
   readonly slide = signal<'none' | 'next' | 'prev'>('none');
   readonly lang = computed(() => this.settings.settings().language);
+  /** Arabic, Urdu, Persian: «previous» points right. */
+  readonly rtl = computed(() => isRtl(this.lang()));
   /** quran.com tajweed markup per ayah, set while the colour-tajweed mushaf is the chosen one. */
   readonly tajweed = signal<string[] | null>(null);
   readonly editionName = computed(() => {
@@ -426,6 +430,7 @@ export class MushafPage {
   async ionViewWillEnter(): Promise<void> {
     // Tafsirs with sura introductions («مقدمة» on the sura titles); never holds up the page.
     void this.tafsirLib.loadImported();
+    void this.ayahActions.load();
     await Promise.all([this.quran.load(), this.marks.load(), this.khatmah.load(), this.recitation.loadPrefs(), this.loadView(), this.hifz.load(), this.editions.load()]);
     this.tajweed.set(this.edition() === 'tajweed' ? await this.editions.tajweedText() : null);
     if (this.edition() === 'madinah' && !this.qpcTexts()) {
@@ -760,6 +765,33 @@ export class MushafPage {
    */
   readonly pop = signal<{ top: number; below: boolean; arrow: number | null } | null>(null);
   readonly popColors = signal(false);
+  /** The ayah's actions in the reader's order: the first at once, the others under «more». */
+  readonly ayahActions = inject(AyahActionsService);
+
+  runAction(id: AyahActionId): void {
+    const run: Record<AyahActionId, () => unknown> = {
+      tafsir: () => this.openTafsir(),
+      listen: () => this.playFromSelected(),
+      highlight: () => this.popColors.set(!this.popColors()),
+      copy: () => this.copy(),
+      share: () => this.shareAyah(),
+      words: () => this.openWords(),
+      repeat: () => this.repeatSelected(),
+      bookmark: () => this.bookmark(),
+      readingMark: () => this.markReading(),
+      star: () => this.toggleStar(),
+      note: () => this.editNote(),
+      hifz: () => this.hifzAction(),
+      tasmee: () => this.openTasmee(),
+    };
+    void run[id]();
+  }
+
+  /** «ترتيب الأزرار»: the reader puts the ayah's actions in the order they use them. */
+  async orderActions(): Promise<void> {
+    const modal = await this.modals.create({ component: AyahActionsOrderComponent, breakpoints: [0, 1], initialBreakpoint: 1 });
+    await modal.present();
+  }
   /** The bar's other actions, opened by «more». */
   readonly popMore = signal(false);
   private readonly placePop = effect(() => {
