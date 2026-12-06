@@ -229,7 +229,8 @@
     "styleClassic": "فیروزه‌ای کلاسیک",
     "athkarOptions": "گزینه‌های خواندن و شمردن اذکار",
     "athanSettings": "تنظیمات اذان",
-    "citiesCredit": "فهرست شهرها: GeoNames (geonames.org)، CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "فهرست شهرها: GeoNames (geonames.org)، CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "روشن ماندن صفحه هنگام خواندن قرآن"
   },
   "language": {
     "ar": "العربية",

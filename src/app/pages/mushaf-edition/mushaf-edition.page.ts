@@ -14,6 +14,7 @@ import { QuranService } from '../../core/quran/quran.service';
 import { RecitationService } from '../../core/quran/recitation.service';
 import { AyahRef, normalizeArabic, splitBasmala } from '../../core/quran/quran-utils';
 import { SettingsService } from '../../core/services/settings.service';
+import { ReadingScreenService } from '../../core/services/reading-screen.service';
 import { ShareService } from '../../core/services/share.service';
 import { TafsirSheetComponent } from '../mushaf/tafsir-sheet.component';
 import { WordByWordSheetComponent } from '../mushaf/word-by-word-sheet.component';
@@ -53,6 +54,8 @@ export class MushafEditionPage {
   readonly editions = inject(MushafEditionsService);
   private readonly quran = inject(QuranService);
   private readonly settings = inject(SettingsService);
+  private readonly readingScreen = inject(ReadingScreenService);
+  private swipeOn = false;
   private readonly location = inject(Location);
   readonly nav = inject(NavController);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -179,16 +182,25 @@ export class MushafEditionPage {
     }
   }
 
+  ionViewWillLeave(): void {
+    this.readingScreen.stop();
+  }
+
   ionViewDidEnter(): void {
+    // The screen stays on while the Quran is read (unless turned off in the settings).
+    this.readingScreen.start();
     const el = this.host.nativeElement.querySelector<HTMLElement>('ion-content');
-    if (!el) return;
+    if (!el || this.swipeOn) return;
+    this.swipeOn = true;
     createGesture({
       el,
       gestureName: 'edition-swipe',
-      threshold: 15,
+      threshold: 10,
       direction: 'x',
       onEnd: (d) => {
-        if (Math.abs(d.deltaX) < 60 || Math.abs(d.deltaY) > Math.abs(d.deltaX)) return;
+        // A long drag, or a short quick flick, mostly sideways.
+        const flick = Math.abs(d.velocityX) > 0.25 && Math.abs(d.deltaX) > 24;
+        if ((Math.abs(d.deltaX) < 60 && !flick) || Math.abs(d.deltaY) > Math.abs(d.deltaX)) return;
         // Like a printed mushaf: drag right to reach the next page.
         void (d.deltaX > 0 ? this.next() : this.prev());
       },

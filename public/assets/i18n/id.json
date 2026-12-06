@@ -229,7 +229,8 @@
     "styleClassic": "Hijau toska klasik",
     "athkarOptions": "Opsi membaca & menghitung zikir",
     "athanSettings": "Pengaturan azan",
-    "citiesCredit": "Daftar kota: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "Daftar kota: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "Biarkan layar menyala saat membaca Al-Qur’an"
   },
   "language": {
     "ar": "العربية",

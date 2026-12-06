@@ -1,5 +1,11 @@
 import { AfterViewInit, Directive, ElementRef, OnDestroy, effect, inject, input } from '@angular/core';
 
+/**
+ * The last page's fitted size: a page drawn anew (the page turned to, lying underneath while the finger drags) starts
+ * at it, instead of at the default size, and is fitted before it is painted. Pages differ by a pixel or two at most.
+ */
+let lastFit: { size: string; row: string; width: string } | null = null;
+
 /** Room kept below the page for the page number and its turn buttons. */
 const PAGE_FOOTER = 84;
 
@@ -32,9 +38,16 @@ export class QcfFitDirective implements AfterViewInit, OnDestroy {
     // The room on the screen changes when the toolbar shows or hides: the page is fitted again.
     const content = this.element.closest('ion-content');
     if (content) this.resize.observe(content);
-    this.mutation = new MutationObserver(this.schedule);
+    // The page's lines changed (another page): fitted at once, before the browser paints it.
+    this.mutation = new MutationObserver(() => this.fit());
     this.mutation.observe(this.element, { childList: true, subtree: true });
     window.addEventListener('resize', this.schedule);
+    if (lastFit) {
+      this.element.style.setProperty('--qcf-size', lastFit.size);
+      this.element.style.setProperty('--qcf-row', lastFit.row);
+      if (lastFit.width) this.element.style.setProperty('--qcf-width', lastFit.width);
+    }
+    this.fit();
     this.schedule();
   }
 
@@ -96,6 +109,9 @@ export class QcfFitDirective implements AfterViewInit, OnDestroy {
     // A sura's short closing line is centred in the print (its glyphs are not drawn to fill the line): every other line
     // is within about 4% of the widest and is spread across the page.
     lines.forEach((line, i) => line.classList.toggle('short', widths[i] < widest * 0.92));
+    const st = el.style;
+    // Pages 1 and 2 (8 rows, decorated) are not a guide for the others.
+    if (rows > 8) lastFit = { size: st.getPropertyValue('--qcf-size'), row: st.getPropertyValue('--qcf-row'), width: st.getPropertyValue('--qcf-width') };
     this.mutation?.takeRecords();
   }
 }

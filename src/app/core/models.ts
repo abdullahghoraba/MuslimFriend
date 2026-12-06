@@ -107,6 +107,8 @@ export interface AppSettings {
   /** Multiplier for the dhikr text size, 0.8 – 2.0. */
   fontScale: number;
   haptics: boolean;
+  /** Keep the screen on while the Quran is read (the mushaf pages). On unless the reader turns it off. */
+  keepScreenOn: boolean;
   onboardingDone: boolean;
 }
 
@@ -115,5 +117,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   fontScale: 1,
   haptics: true,
+  keepScreenOn: true,
   onboardingDone: false,
 };

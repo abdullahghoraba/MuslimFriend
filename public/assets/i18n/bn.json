@@ -229,7 +229,8 @@
     "styleClassic": "ক্লাসিক টিল",
     "athkarOptions": "জিকির পড়া ও গোনার বিকল্প",
     "athanSettings": "আজানের সেটিংস",
-    "citiesCredit": "শহরের তালিকা: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "শহরের তালিকা: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "কুরআন পড়ার সময় স্ক্রিন চালু রাখুন"
   },
   "language": {
     "ar": "العربية",

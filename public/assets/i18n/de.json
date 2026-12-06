@@ -229,7 +229,8 @@
     "styleClassic": "Klassisches Petrol",
     "athkarOptions": "Lese- und Zähloptionen für Adhkar",
     "athanSettings": "Adhan-Einstellungen",
-    "citiesCredit": "Städteliste: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "Städteliste: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "Bildschirm beim Lesen des Korans anlassen"
   },
   "language": {
     "ar": "العربية",

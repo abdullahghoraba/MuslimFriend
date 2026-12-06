@@ -229,7 +229,8 @@
     "styleClassic": "Классический бирюзовый",
     "athkarOptions": "Параметры чтения и счёта азкаров",
     "athanSettings": "Настройки азана",
-    "citiesCredit": "Список городов: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "Список городов: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "Не выключать экран при чтении Корана"
   },
   "language": {
     "ar": "العربية",

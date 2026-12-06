@@ -40,6 +40,7 @@ import { SettingsService } from '../../core/services/settings.service';
 import { ShareService } from '../../core/services/share.service';
 import { TafsirSheetComponent } from './tafsir-sheet.component';
 import { SuraIntroSheetComponent } from './sura-intro-sheet.component';
+import { ReadingScreenService } from '../../core/services/reading-screen.service';
 import { TafsirLibraryService } from '../../core/quran/tafsir-library.service';
 import { WordByWordSheetComponent } from './word-by-word-sheet.component';
 import { ReciterPickerComponent } from './reciter-picker.component';
@@ -130,6 +131,7 @@ export class MushafPage {
   readonly editions = inject(MushafEditionsService);
   private readonly khatmah = inject(KhatmahService);
   private readonly settings = inject(SettingsService);
+  private readonly readingScreen = inject(ReadingScreenService);
   private readonly haptics = inject(HapticsService);
   private readonly share = inject(ShareService);
   private readonly translate = inject(TranslateService);
@@ -228,7 +230,9 @@ export class MushafPage {
   /** Printed pages whose font could not be downloaded (offline the first time): they show the flowing text. */
   private readonly qcfFailed = signal<ReadonlySet<number>>(new Set());
   private printOfflineToast = false;
-  readonly printFamily = computed(() => this.qcfFont()?.family ?? '');
+  // A page whose font is already loaded (turned to, or loaded ahead) is drawn at once, in the same element: no spinner
+  // in between, and the type keeps its fitted size instead of starting from the default and shrinking.
+  readonly printFamily = computed(() => (this.fontsReady().has(this.page()) ? qcfFamily(this.page()) : (this.qcfFont()?.family ?? '')));
   /** The basmala as page 1 prints it (in page 1's font), once that font has loaded; until then the KFGQPC text. */
   readonly printBasmala = signal<string[] | null>(null);
   readonly basmalaFamily = qcfFamily(1);
@@ -239,7 +243,7 @@ export class MushafPage {
     if (!this.printWanted() || !this.quran.ready()) return null;
     const data = this.qcf();
     const p = this.page();
-    if (!data || this.qcfFont()?.page !== p) return null;
+    if (!data || (this.qcfFont()?.page !== p && !this.fontsReady().has(p))) return null;
     return this.rowsOf(data, p);
   });
 
@@ -531,6 +535,8 @@ export class MushafPage {
         b.style.transform = turnable ? besideAt(dx) : 'translateX(100%)';
       }
     };
+    // A turn still sliding into place when the finger comes back is finished at once, so quick turns follow each other.
+    let settling: { timer: ReturnType<typeof setTimeout>; finish: () => void } | null = null;
     const settle = (dx: number, turn: boolean, after: () => void) => {
       const ease = reduced ? 'none' : 'transform 0.26s cubic-bezier(0.22, 0.8, 0.3, 1)';
       const b = beside();
@@ -541,25 +547,43 @@ export class MushafPage {
         // Turned: it takes the page's place. Not turned: back off the edge it came in from.
         b.style.transform = turn ? 'translateX(0)' : `translateX(${dx > 0 ? -width() - GUTTER : width() + GUTTER}px)`;
       }
-      setTimeout(() => {
+      const finish = () => {
+        if (!settling) return;
+        clearTimeout(settling.timer);
+        settling = null;
         el.style.transition = '';
         el.style.transform = '';
         el.classList.remove('dragging');
         after();
-      }, reduced ? 0 : 270);
+      };
+      settling = { timer: setTimeout(finish, reduced ? 0 : 270), finish };
+    };
+    // The finger's speed over its last 100 ms: a quick flick turns the page however short it is.
+    let samples: { t: number; x: number }[] = [];
+    let startedAt = 0;
+    const speed = () => {
+      const last = samples[samples.length - 1];
+      const first = samples.find((s) => last.t - s.t <= 100) ?? last;
+      return last.t > first.t ? (last.x - first.x) / (last.t - first.t) : 0;
     };
     const gesture = createGesture({
       el,
       gestureName: 'mushaf-swipe',
-      threshold: 18,
-      maxAngle: 25,
+      // A short, slightly slanted thumb flick still counts as turning the page.
+      threshold: 10,
+      maxAngle: 40,
       direction: 'x',
       disableScroll: true,
       onStart: () => {
+        settling?.finish();
+        samples = [];
+        startedAt = performance.now();
         el.style.transition = 'none';
         el.classList.add('dragging');
       },
       onMove: (d) => {
+        samples.push({ t: performance.now(), x: d.deltaX });
+        if (samples.length > 12) samples.shift();
         const p = target(d.deltaX);
         const turnable = p >= 1 && p <= this.pageCount();
         if (turnable && this.under() !== p) this.under.set(p);
@@ -567,7 +591,12 @@ export class MushafPage {
       },
       onEnd: (d) => {
         const p = target(d.deltaX);
-        const turn = p >= 1 && p <= this.pageCount() && (Math.abs(d.deltaX) > width() * 0.25 || (Math.abs(d.velocityX) > 0.35 && Math.abs(d.deltaX) > 30));
+        samples.push({ t: performance.now(), x: d.deltaX });
+        const v = speed() || d.velocityX;
+        // A flick: quick (over within 300 ms of the page starting to move), or still fast when the finger lifts.
+        const quick = performance.now() - startedAt < 300;
+        const flick = Math.abs(d.deltaX) > 20 && (quick || (Math.sign(v) === Math.sign(d.deltaX) && Math.max(Math.abs(v), Math.abs(d.velocityX)) > 0.25));
+        const turn = p >= 1 && p <= this.pageCount() && (Math.abs(d.deltaX) > width() * 0.22 || flick);
         settle(d.deltaX, turn, () => {
           // The neighbouring page, now in place, becomes the page: no second slide.
           if (turn) this.goTo(p, 'none');
@@ -579,6 +608,7 @@ export class MushafPage {
   }
 
   ionViewWillLeave(): void {
+    this.readingScreen.stop();
     clearTimeout(this.readTimer);
     this.backSub?.unsubscribe();
   }
@@ -587,6 +617,8 @@ export class MushafPage {
   private backSub?: { unsubscribe(): void };
 
   ionViewDidEnter(): void {
+    // The screen stays on while the Quran is read (unless turned off in Settings).
+    this.readingScreen.start();
     // The back button first closes what is open on the page (an ayah's bar, the toolbar), then leaves the mushaf.
     this.backSub?.unsubscribe();
     this.backSub = this.platform.backButton.subscribeWithPriority(20, (next) => {
@@ -1223,8 +1255,9 @@ export class MushafPage {
       if (this.page() === p) this.qcfFont.set({ page: p, family });
       const ready = (n: number) => this.fontsReady.update((s) => (s.has(n) ? s : new Set(s).add(n)));
       ready(p);
-      // The pages either side, ahead of time: a page turned with the finger shows the next one underneath.
-      for (const n of [p + 1, p - 1]) if (n >= 1 && n <= TOTAL_PAGES) void this.editions.qcfFont(n, data.font).then(() => ready(n)).catch(() => {});
+      // Two pages either side, ahead of time: a page turned with the finger shows the next one underneath, and quick
+      // turns one after another find their page's font already there.
+      for (const n of [p + 1, p - 1, p + 2, p - 2]) if (n >= 1 && n <= TOTAL_PAGES) void this.editions.qcfFont(n, data.font).then(() => ready(n)).catch(() => {});
       if (!this.printBasmala()) {
         void this.editions.qcfFont(1, data.font).then(() => this.printBasmala.set(qcfBasmala(data))).catch(() => {});
       }

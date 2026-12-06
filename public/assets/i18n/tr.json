@@ -229,7 +229,8 @@
     "styleClassic": "Klasik turkuaz",
     "athkarOptions": "Zikir okuma ve sayma seçenekleri",
     "athanSettings": "Ezan ayarları",
-    "citiesCredit": "Şehir listesi: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "Şehir listesi: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "Kur’an okurken ekranı açık tut"
   },
   "language": {
     "ar": "العربية",

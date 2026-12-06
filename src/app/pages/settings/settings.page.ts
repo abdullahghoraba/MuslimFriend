@@ -85,6 +85,10 @@ export class SettingsPage {
     await this.settingsService.update({ haptics: enabled });
   }
 
+  async setKeepScreenOn(enabled: boolean): Promise<void> {
+    await this.settingsService.update({ keepScreenOn: enabled });
+  }
+
   async rate(): Promise<void> {
     await AthkarOverlay.openStoreListing();
   }

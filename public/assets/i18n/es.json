@@ -229,7 +229,8 @@
     "styleClassic": "Verde azulado clásico",
     "athkarOptions": "Opciones de lectura y conteo de adhkar",
     "athanSettings": "Ajustes del adhan",
-    "citiesCredit": "Lista de ciudades: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "Lista de ciudades: GeoNames (geonames.org), CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "Mantener la pantalla encendida al leer el Corán"
   },
   "language": {
     "ar": "العربية",

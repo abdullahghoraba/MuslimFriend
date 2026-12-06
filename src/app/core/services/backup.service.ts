@@ -203,14 +203,21 @@ function validate(value: unknown): asserts value is BackupFile {
         str(v) &&
         /^\d{4}-\d{2}-\d{2}T/.test(v as string) &&
         Number.isFinite(Date.parse(v as string)),
-      settings: (v) =>
-        fields(v, {
-          language: isLanguage,
-          theme: (x) => ['system', 'light', 'dark'].includes(x as string),
-          fontScale: (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0.8 && x <= 2,
-          haptics: (x) => typeof x === 'boolean',
-          onboardingDone: (x) => typeof x === 'boolean',
-        }),
+      settings: (v) => {
+        // keepScreenOn came in 1.0.33: older backups do not have it (it is then on, the default).
+        if (!record(v)) return false;
+        const { keepScreenOn, ...rest } = v;
+        return (
+          (keepScreenOn === undefined || typeof keepScreenOn === 'boolean') &&
+          fields(rest, {
+            language: isLanguage,
+            theme: (x) => ['system', 'light', 'dark'].includes(x as string),
+            fontScale: (x) => typeof x === 'number' && Number.isFinite(x) && x >= 0.8 && x <= 2,
+            haptics: (x) => typeof x === 'boolean',
+            onboardingDone: (x) => typeof x === 'boolean',
+          })
+        );
+      },
       extraPreferences: (v) =>
         record(v) && Object.entries(v).every(([k, x]) => k !== 'settings' && str(x)),
       data: (v) =>

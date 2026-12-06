@@ -229,7 +229,8 @@
     "styleClassic": "经典青绿",
     "athkarOptions": "记主词阅读与计数选项",
     "athanSettings": "宣礼设置",
-    "citiesCredit": "城市列表：GeoNames（geonames.org），CC BY 4.0 · Wikidata (wikidata.org), CC0"
+    "citiesCredit": "城市列表：GeoNames（geonames.org），CC BY 4.0 · Wikidata (wikidata.org), CC0",
+    "keepScreenOn": "阅读古兰经时保持屏幕常亮"
   },
   "language": {
     "ar": "العربية",
