@@ -102,7 +102,7 @@ const JUZ_WORDS = ['الأول', 'الثاني', 'الثالث', 'الرابع',
     IonFooter, IonRange, IonSelect, SelectTextsDirective, IonSelectOption, IonSpinner, IonModal, QcfFitDirective, SuraBannerComponent,
   ],
   templateUrl: './mushaf.page.html',
-  styleUrl: './mushaf.page.scss',
+  styleUrls: ['./mushaf.page.scss', './reading-sheet.scss'],
 })
 export class MushafPage {
   /** Route param. */

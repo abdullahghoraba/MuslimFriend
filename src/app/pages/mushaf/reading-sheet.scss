@@ -1,0 +1,160 @@
+// ---- «إعدادات القراءة»: the reading settings sheet ------------------------------------------------------------
+// In the page's own colours (paper, sepia, night), each group on its own card.
+ion-modal.reading-sheet {
+  --background: var(--m-bg);
+  --handle-background: color-mix(in srgb, var(--m-fg) 30%, transparent);
+  --border-radius: 24px;
+}
+.qs {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 6px 16px calc(20px + var(--ion-safe-area-bottom, 0px));
+  background: var(--m-bg);
+  color: var(--m-fg);
+  --qs-card: color-mix(in srgb, var(--m-fg) 5%, var(--m-bg));
+  --qs-line: color-mix(in srgb, var(--m-fg) 12%, transparent);
+}
+.qs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px 8px;
+  h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+}
+.qs-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qs-card);
+  color: var(--m-fg);
+  font-size: 1.25rem;
+}
+.qs-card {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--qs-card);
+  border: 1px solid var(--qs-line);
+  h3 { margin: 0 0 4px; font-size: 0.95rem; font-weight: 700; color: var(--m-accent); }
+}
+.qs-label { margin: 12px 0 8px; font-size: 0.85rem; color: var(--m-muted); }
+.qs-hint { margin: 12px 0 0; font-size: 0.82rem; line-height: 1.5; color: var(--m-muted); }
+
+// Page colours: a small page in each colour, its name under it.
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.swatch {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--qs-fg, inherit);
+  font: inherit;
+  .sheet {
+    display: grid;
+    gap: 5px;
+    justify-items: center;
+    width: 100%;
+    padding: 10px 8px 12px;
+    border-radius: 14px;
+    background: var(--m-bg);
+    border: 2px solid color-mix(in srgb, var(--m-fg) 14%, transparent);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .ink { font-family: 'Amiri', serif; font-size: 1rem; line-height: 1.6; color: var(--m-fg); }
+  .rule { width: 80%; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--m-fg) 22%, transparent); }
+  .rule.short { width: 55%; }
+  .name { font-size: 0.85rem; font-weight: 600; }
+  .tick { position: absolute; top: -6px; inset-inline-end: -6px; font-size: 1.35rem; color: var(--m-accent); background: var(--m-bg); border-radius: 50%; }
+  &.on .sheet { border-color: var(--m-accent); }
+  &:active .sheet { transform: scale(0.97); }
+}
+// A swatch's name keeps the sheet's ink, not its own page colours.
+.qs .swatch .name { color: inherit; }
+.qs .swatch { color: inherit; }
+
+// Layout: two cards, the chosen one outlined.
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 2px solid var(--qs-line);
+  background: var(--m-bg);
+  color: var(--m-fg);
+  font: inherit;
+  font-weight: 600;
+  ion-icon { font-size: 1.25rem; color: var(--m-muted); flex-shrink: 0; }
+  &.on { border-color: var(--m-accent); background: color-mix(in srgb, var(--m-accent) 10%, var(--m-bg)); }
+  &.on ion-icon { color: var(--m-accent); }
+}
+
+// Text size: a small and a large «أ» at the ends of the slider.
+.size { display: flex; align-items: center; gap: 6px; }
+.size ion-range { flex: 1; --bar-background-active: var(--m-accent); --knob-background: var(--m-accent); padding: 0 6px; }
+.step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--qs-line);
+  border-radius: 50%;
+  background: var(--m-bg);
+  color: var(--m-fg);
+  font-family: 'Amiri', serif;
+  font-size: 1rem;
+  &.big { font-size: 1.5rem; }
+}
+
+// A row that opens a choice (the mushaf, the reciter).
+.qs-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--m-fg);
+  font: inherit;
+  text-align: start;
+  .lead { font-size: 1.4rem; color: var(--m-accent); flex-shrink: 0; }
+  .txt { display: grid; flex: 1; min-width: 0; }
+  .k { font-size: 0.8rem; color: var(--m-muted); }
+  strong { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+  .chev { color: var(--m-muted); flex-shrink: 0; }
+}
+
+.qs-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--qs-line);
+  background: var(--m-bg);
+  color: var(--m-fg);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  ion-icon { font-size: 1.15rem; flex-shrink: 0; }
+  ion-spinner { width: 18px; height: 18px; }
+  &.primary { border-color: transparent; background: var(--m-accent); color: var(--m-bg); }
+}
+.qs .tj-legend { margin-top: 12px; }
