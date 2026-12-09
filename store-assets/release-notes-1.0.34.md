@@ -1,96 +1,128 @@
 <ar>
-• بحث جديد في القرآن: اكتب «البقرة 255» أو «يس 12» أو «صفحة 50» لتنتقل مباشرة، والكلمات تظهر مرتبة: الكلمة نفسها أولًا ثم المشابهة
-• التفسير بتصميم أوضح: اختر التفسير من شريط أعلى النافذة، مع نسخ ومشاركة وتنقل بين الآيات
-• التسميع: يتوقف فورًا عند الإيقاف، ولا تظهر الآية قبل أن تقرأها، ودقة أعلى في سماع الكلمات
-• التنزيل أثبت على الإنترنت الضعيف: يعيد المحاولة تلقائيًا ويكمل من حيث توقف
+• بحث جديد في القرآن: «البقرة 255» أو «صفحة 50» ينقلك مباشرة، والكلمات مرتبة: الكلمة نفسها أولًا
+• التفسير بتصميم أوضح، مع نسخ ومشاركة وتنقل بين الآيات
+• التسميع: يتوقف فورًا، ويخفي الآية حتى تقرأها، ودقة أعلى في سماع الكلمات
+• التنزيل يعيد المحاولة تلقائيًا ويكمل من حيث توقف
+• إعدادات القراءة من زر الترس، ورتّب أزرار الآية كما تحب
+• الصفحة كالمطبوع: تقليب أنعم بلمسة سريعة، والشاشة تبقى مضاءة أثناء القراءة
 </ar>
 <en-US>
-• New Quran search: type "Al-Baqarah 255", "Yasin 12" or "page 50" to jump there; word results are ranked, the exact word first
-• Clearer tafsir sheet: pick the tafsir from a row at the top, with copy, share and next/previous ayah
-• Tasmee: stops at once when you stop, hides the ayah until you recite it, and hears words more accurately
-• Downloads hold on through a weak connection: they retry by themselves and resume where they stopped
+• New Quran search: "Al-Baqarah 255" or "page 50" jumps there; words ranked, the exact word first
+• Clearer tafsir sheet with copy, share and next/previous ayah
+• Tasmee stops at once, hides the ayah until you recite it, and hears words more accurately
+• Downloads retry by themselves and resume where they stopped
+• Reading settings behind the gear; order the ayah buttons your way
+• Printed page: smoother flick turns; the screen stays on while reading
 </en-US>
 <fr-FR>
-• Nouvelle recherche : tapez « Al-Baqarah 255 », « Yasin 12 » ou « page 50 » pour y aller ; les mots sont classés, le mot exact d’abord
-• Tafsir plus clair : choix du tafsir en haut, avec copie, partage et verset suivant/précédent
-• Tasmee : s’arrête aussitôt, cache le verset jusqu’à ce que vous le récitiez, et entend les mots plus justement
-• Téléchargements plus fiables sur une connexion faible : nouvel essai automatique et reprise là où ils s’étaient arrêtés
+• Nouvelle recherche : « Al-Baqarah 255 » ou « page 50 » y mène ; mots classés, le mot exact d’abord
+• Tafsir plus clair, avec copie, partage et verset suivant/précédent
+• Tasmee s’arrête aussitôt, cache le verset jusqu’à sa récitation et entend mieux les mots
+• Téléchargements : nouvel essai automatique et reprise
+• Réglages de lecture sous l’engrenage ; boutons du verset dans votre ordre
+• Page imprimée : pages tournées d’un geste ; l’écran reste allumé pendant la lecture
 </fr-FR>
 <es-419>
-• Nueva búsqueda: escribe «Al-Baqarah 255», «Yasin 12» o «página 50» para ir allí; las palabras salen ordenadas, la exacta primero
-• Tafsir más claro: elige el tafsir arriba, con copiar, compartir y aleya siguiente/anterior
-• Tasmee: se detiene al instante, oculta la aleya hasta que la recites y oye mejor las palabras
-• Descargas más firmes con conexión débil: reintentan solas y siguen donde se quedaron
+• Nueva búsqueda: «Al-Baqarah 255» o «página 50» te lleva allí; palabras ordenadas, la exacta primero
+• Tafsir más claro, con copiar, compartir y aleya siguiente/anterior
+• Tasmee se detiene al instante, oculta la aleya hasta que la recites y oye mejor las palabras
+• Las descargas reintentan solas y siguen donde se quedaron
+• Ajustes de lectura en el engranaje; ordena los botones de la aleya
+• Página impresa: pasar páginas con un gesto; la pantalla sigue encendida al leer
 </es-419>
 <de-DE>
-• Neue Koransuche: „Al-Baqarah 255“, „Yasin 12“ oder „Seite 50“ eingeben und direkt hinspringen; Wörter sortiert, das genaue Wort zuerst
-• Klareres Tafsir-Fenster: Tafsir oben wählen, mit Kopieren, Teilen und nächster/vorheriger Aya
-• Tasmee: hält sofort an, zeigt die Aya erst nach dem Rezitieren und hört Wörter genauer
-• Downloads halten bei schwacher Verbindung durch: sie versuchen es selbst erneut und machen dort weiter
+• Neue Koransuche: „Al-Baqarah 255“ oder „Seite 50“ springt direkt hin; Wörter sortiert, das genaue zuerst
+• Klareres Tafsir-Fenster mit Kopieren, Teilen und nächster/vorheriger Aya
+• Tasmee hält sofort an, zeigt die Aya erst nach dem Rezitieren und hört genauer
+• Downloads versuchen es selbst erneut und machen weiter
+• Leseeinstellungen hinter dem Zahnrad; Aya-Knöpfe nach Wunsch ordnen
+• Gedruckte Seite: Blättern per Wischen; Bildschirm bleibt beim Lesen an
 </de-DE>
 <pt-BR>
-• Nova busca: digite "Al-Baqarah 255", "Yasin 12" ou "página 50" para ir direto; palavras ordenadas, a exata primeiro
-• Tafsir mais claro: escolha o tafsir no topo, com copiar, compartilhar e versículo seguinte/anterior
-• Tasmee: para na hora, esconde o versículo até você recitá-lo e ouve as palavras com mais precisão
-• Downloads mais firmes em conexão fraca: tentam de novo sozinhos e continuam de onde pararam
+• Nova busca: "Al-Baqarah 255" ou "página 50" leva direto; palavras ordenadas, a exata primeiro
+• Tafsir mais claro, com copiar, compartilhar e versículo seguinte/anterior
+• Tasmee para na hora, esconde o versículo até você recitá-lo e ouve melhor as palavras
+• Downloads tentam de novo sozinhos e continuam de onde pararam
+• Ajustes de leitura na engrenagem; ordene os botões do versículo
+• Página impressa: virar com um gesto; a tela fica acesa durante a leitura
 </pt-BR>
 <tr-TR>
-• Yeni Kur'an araması: "Bakara 255", "Yasin 12" veya "sayfa 50" yazın, doğrudan gidin; kelimeler sıralı, tam eşleşen önce
-• Daha net tefsir penceresi: tefsiri üstten seçin; kopyala, paylaş, sonraki/önceki ayet
-• Tesmî: durdurunca hemen durur, okuyana kadar ayeti gizler ve kelimeleri daha doğru duyar
-• Zayıf bağlantıda indirmeler daha sağlam: kendiliğinden yeniden dener, kaldığı yerden devam eder
+• Yeni arama: "Bakara 255" veya "sayfa 50" doğrudan götürür; kelimeler sıralı, tam eşleşen önce
+• Daha net tefsir penceresi: kopyala, paylaş, sonraki/önceki ayet
+• Tesmî hemen durur, okuyana kadar ayeti gizler ve kelimeleri daha doğru duyar
+• İndirmeler kendiliğinden yeniden dener ve kaldığı yerden sürer
+• Okuma ayarları çark simgesinde; ayet düğmelerini dilediğiniz gibi sıralayın
+• Basılı sayfa: hızlı kaydırmayla çevirme; okurken ekran açık kalır
 </tr-TR>
 <id>
-• Pencarian Al-Qur'an baru: ketik "Al-Baqarah 255", "Yasin 12" atau "halaman 50" untuk langsung ke sana; kata diurutkan, yang persis lebih dulu
-• Tafsir lebih jelas: pilih tafsir di atas, dengan salin, bagikan, dan ayat berikut/sebelumnya
-• Tasmi': langsung berhenti, ayat disembunyikan sampai Anda membacanya, dan kata-kata terdengar lebih tepat
-• Unduhan lebih kuat di koneksi lemah: mencoba lagi sendiri dan melanjutkan dari tempat berhenti
+• Pencarian baru: "Al-Baqarah 255" atau "halaman 50" langsung ke sana; kata diurutkan, yang persis dulu
+• Tafsir lebih jelas, dengan salin, bagikan, dan ayat berikut/sebelumnya
+• Tasmi' langsung berhenti, ayat disembunyikan sampai Anda membacanya, kata terdengar lebih tepat
+• Unduhan mencoba lagi sendiri dan melanjutkan
+• Pengaturan baca di ikon roda gigi; urutkan tombol ayat sesuka Anda
+• Halaman cetak: balik dengan sekali geser; layar tetap menyala saat membaca
 </id>
 <ms>
-• Carian al-Quran baharu: taip "Al-Baqarah 255", "Yasin 12" atau "halaman 50" untuk terus ke sana; perkataan disusun, yang tepat dahulu
-• Tafsir lebih jelas: pilih tafsir di atas, dengan salin, kongsi dan ayat seterusnya/sebelumnya
-• Tasmi': berhenti serta-merta, ayat disembunyikan sehingga anda membacanya, dan perkataan didengar lebih tepat
-• Muat turun lebih kukuh pada sambungan lemah: cuba semula sendiri dan sambung dari tempat ia berhenti
+• Carian baharu: "Al-Baqarah 255" atau "halaman 50" terus ke sana; perkataan disusun, yang tepat dahulu
+• Tafsir lebih jelas, dengan salin, kongsi dan ayat seterusnya/sebelumnya
+• Tasmi' berhenti serta-merta, ayat disembunyikan sehingga anda membacanya, perkataan didengar lebih tepat
+• Muat turun cuba semula sendiri dan bersambung
+• Tetapan bacaan di ikon gear; susun butang ayat mengikut pilihan
+• Halaman cetak: selak dengan sekali leret; skrin kekal hidup semasa membaca
 </ms>
 <ru-RU>
-• Новый поиск: введите «Аль-Бакара 255», «Ясин 12» или «страница 50», чтобы перейти сразу; слова упорядочены, точное — первым
-• Понятнее окно тафсира: выбор тафсира сверху, копирование, отправка и соседние аяты
-• Тасми: сразу останавливается, скрывает аят, пока вы его не прочтёте, и точнее слышит слова
-• Загрузки надёжнее при слабой связи: сами повторяют попытку и продолжают с места остановки
+• Новый поиск: «Аль-Бакара 255» или «страница 50» — сразу туда; слова упорядочены, точное первым
+• Понятнее тафсир: копирование, отправка, соседние аяты
+• Тасми сразу останавливается, скрывает аят до чтения и точнее слышит слова
+• Загрузки сами повторяют попытку и продолжают
+• Настройки чтения за шестерёнкой; порядок кнопок аята на ваш выбор
+• Печатная страница: листание взмахом; экран не гаснет при чтении
 </ru-RU>
 <ur>
-• قرآن میں نئی تلاش: «البقرة 255»، «یس 12» یا «صفحہ 50» لکھ کر سیدھے وہاں جائیں؛ الفاظ ترتیب سے، بالکل وہی لفظ پہلے
-• تفسیر کا صاف ڈیزائن: اوپر سے تفسیر چنیں، نقل، شیئر اور اگلی/پچھلی آیت کے ساتھ
-• تسمیع: روکتے ہی رک جاتا ہے، آیت پڑھنے تک چھپی رہتی ہے، اور الفاظ زیادہ درست سنتا ہے
-• کمزور انٹرنیٹ پر ڈاؤن لوڈ مضبوط: خود دوبارہ کوشش کرتا ہے اور جہاں رکا وہیں سے جاری رکھتا ہے
+• نئی تلاش: «البقرة 255» یا «صفحہ 50» لکھیں اور سیدھے وہاں جائیں؛ الفاظ ترتیب سے، بالکل وہی لفظ پہلے
+• تفسیر کا صاف ڈیزائن، نقل، شیئر اور اگلی/پچھلی آیت کے ساتھ
+• تسمیع فوراً رکتا ہے، آیت پڑھنے تک چھپی رہتی ہے، اور الفاظ زیادہ درست سنتا ہے
+• ڈاؤن لوڈ خود دوبارہ کوشش کرتا ہے اور جہاں رکا وہیں سے چلتا ہے
+• پڑھنے کی ترتیبات گیئر میں؛ آیت کے بٹن اپنی ترتیب میں
+• مطبوعہ صفحہ: ہلکی جنبش سے ورق پلٹیں؛ پڑھتے وقت اسکرین روشن رہتی ہے
 </ur>
 <fa>
-• جست‌وجوی تازه در قرآن: «البقره 255»، «یس 12» یا «صفحه 50» را بنویسید تا مستقیم بروید؛ واژه‌ها مرتب، خودِ واژه نخست
-• تفسیر با طراحی روشن‌تر: تفسیر را از بالا برگزینید، با رونوشت، اشتراک و آیه بعد/قبل
-• تسمیع: با توقف فوراً می‌ایستد، آیه را تا نخوانده‌اید پنهان می‌کند و واژه‌ها را دقیق‌تر می‌شنود
-• دانلود در اینترنت ضعیف پایدارتر: خودش دوباره تلاش می‌کند و از همان‌جا ادامه می‌دهد
+• جست‌وجوی تازه: «البقره 255» یا «صفحه 50» مستقیم می‌برد؛ واژه‌ها مرتب، خودِ واژه نخست
+• تفسیر با طراحی روشن‌تر، با رونوشت، اشتراک و آیه بعد/قبل
+• تسمیع فوراً می‌ایستد، آیه را تا نخوانده‌اید پنهان می‌کند و دقیق‌تر می‌شنود
+• دانلود خودش دوباره تلاش می‌کند و ادامه می‌دهد
+• تنظیمات خواندن پشت چرخ‌دنده؛ دکمه‌های آیه به ترتیب دلخواه
+• صفحه چاپی: ورق زدن با یک حرکت؛ صفحه هنگام خواندن روشن می‌ماند
 </fa>
 <bn-BD>
-• নতুন কুরআন অনুসন্ধান: "আল-বাকারা 255", "ইয়াসিন 12" বা "পৃষ্ঠা 50" লিখে সরাসরি যান; শব্দ ক্রমানুসারে, হুবহু শব্দ আগে
-• তাফসির আরও পরিষ্কার: ওপরে তাফসির বেছে নিন, কপি, শেয়ার ও পরের/আগের আয়াতসহ
-• তাসমী: থামালেই থামে, না পড়া পর্যন্ত আয়াত লুকানো থাকে, শব্দ আরও নির্ভুল শোনে
-• দুর্বল সংযোগে ডাউনলোড আরও মজবুত: নিজে আবার চেষ্টা করে এবং যেখানে থেমেছিল সেখান থেকে চলে
+• নতুন অনুসন্ধান: "আল-বাকারা 255" বা "পৃষ্ঠা 50" সরাসরি নিয়ে যায়; শব্দ ক্রমানুসারে, হুবহু শব্দ আগে
+• তাফসির আরও পরিষ্কার: কপি, শেয়ার ও পরের/আগের আয়াত
+• তাসমী সঙ্গে সঙ্গে থামে, না পড়া পর্যন্ত আয়াত লুকায় এবং আরও নির্ভুল শোনে
+• ডাউনলোড নিজে আবার চেষ্টা করে ও চালিয়ে যায়
+• পড়ার সেটিংস গিয়ারে; আয়াতের বোতাম নিজের মতো সাজান
+• ছাপা পৃষ্ঠা: এক টানে পাতা ওল্টান; পড়ার সময় স্ক্রিন জ্বলে থাকে
 </bn-BD>
 <hi-IN>
-• नई क़ुरआन खोज: "अल-बक़रा 255", "यासीन 12" या "पेज 50" लिखकर सीधे वहाँ जाएँ; शब्द क्रम में, हूबहू शब्द पहले
-• तफ़सीर का साफ़ डिज़ाइन: ऊपर से तफ़सीर चुनें, कॉपी, शेयर और अगली/पिछली आयत के साथ
-• तस्मीअ: रोकते ही रुकता है, पढ़ने तक आयत छिपी रहती है, और शब्द ज़्यादा सही सुनता है
-• कमज़ोर इंटरनेट पर डाउनलोड मज़बूत: ख़ुद दोबारा कोशिश करता है और जहाँ रुका वहीं से आगे बढ़ता है
+• नई खोज: "अल-बक़रा 255" या "पेज 50" सीधे वहाँ ले जाता है; शब्द क्रम में, हूबहू शब्द पहले
+• तफ़सीर का साफ़ डिज़ाइन: कॉपी, शेयर और अगली/पिछली आयत
+• तस्मीअ तुरंत रुकता है, पढ़ने तक आयत छिपाता है और ज़्यादा सही सुनता है
+• डाउनलोड ख़ुद दोबारा कोशिश करके आगे बढ़ता है
+• पढ़ने की सेटिंग्स गियर में; आयत के बटन अपनी पसंद के क्रम में
+• छपा पेज: एक झटके में पन्ना पलटें; पढ़ते समय स्क्रीन जली रहती है
 </hi-IN>
 <zh-CN>
-• 全新古兰经搜索：输入"黄牛章 255"、"雅辛章 12"或"第50页"即可直达；词语结果按相关度排序，完全匹配在前
-• 经注窗口更清晰：在顶部选择经注，可复制、分享、切换上一节/下一节
+• 全新搜索：输入"黄牛章 255"或"第50页"即可直达；词语按相关度排序，完全匹配在前
+• 经注窗口更清晰：复制、分享、切换上一节/下一节
 • 背诵检测：按停止即停，未背到的经文先隐藏，听词更准确
-• 网络较弱时下载更稳：自动重试，并从中断处继续
+• 下载自动重试，并从中断处继续
+• 阅读设置移至齿轮按钮；经文按钮可自定顺序
+• 印刷页：轻划即可翻页；阅读时屏幕保持常亮
 </zh-CN>
 <sw>
-• Utafutaji mpya wa Qur'ani: andika "Al-Baqarah 255", "Yasin 12" au "ukurasa 50" uende moja kwa moja; maneno yamepangwa, neno kamili kwanza
-• Tafsiri wazi zaidi: chagua tafsiri juu, pamoja na kunakili, kushiriki na aya inayofuata/iliyotangulia
-• Tasmii: inasimama mara moja, inaficha aya hadi uisome, na inasikia maneno kwa usahihi zaidi
-• Upakuaji imara kwenye mtandao dhaifu: hujaribu tena yenyewe na kuendelea pale ilipoishia
+• Utafutaji mpya: "Al-Baqarah 255" au "ukurasa 50" hukupeleka moja kwa moja; maneno yamepangwa, neno kamili kwanza
+• Tafsiri wazi zaidi, pamoja na kunakili, kushiriki na aya inayofuata/iliyotangulia
+• Tasmii inasimama mara moja, inaficha aya hadi uisome, na inasikia kwa usahihi zaidi
+• Upakuaji hujaribu tena wenyewe na kuendelea
+• Mipangilio ya kusoma kwenye gia; panga vitufe vya aya upendavyo
+• Ukurasa wa kuchapishwa: geuza kwa mpapaso; skrini hubaki ikiwaka unaposoma
 </sw>
