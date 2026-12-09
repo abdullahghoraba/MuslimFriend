@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { WordByWordService, parseWords } from './word-by-word.service';
+import { WBW_RETRY_WAIT, WordByWordService, parseWords } from './word-by-word.service';
 
 vi.mock('@capacitor/preferences', () => {
   const store = new Map<string, string>();
@@ -33,7 +33,8 @@ describe('word by word', () => {
     ]);
   });
 
-  it('asks quran.com once per sura and language, and asks again after a failed try', async () => {
+  it('asks quran.com once per sura and language, and asks again after a failed try (each try twice)', async () => {
+    WBW_RETRY_WAIT.ms = 1;
     const fetcher = vi.fn(async (url: string) => {
       if (url.includes('language=ur')) throw new Error('offline');
       return Response.json(sura1);
@@ -46,7 +47,7 @@ describe('word by word', () => {
     expect(fetcher.mock.calls[0][0]).toContain('/verses/by_chapter/1?language=en&words=true');
     await expect(wbw.ayah(1, 2, 'ur')).rejects.toThrow('offline');
     await expect(wbw.ayah(1, 2, 'ur')).rejects.toThrow('offline');
-    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher).toHaveBeenCalledTimes(5);
   });
 
   it('shows meanings in the app language when quran.com has it, otherwise English, until the reader picks one', async () => {

@@ -33,7 +33,8 @@
     "off": "Désactivé",
     "mb": "Mo",
     "search": "Rechercher",
-    "noResults": "Aucun résultat"
+    "noResults": "Aucun résultat",
+    "copy": "Copier"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Récitateurs",
     "ayat": "versets",
     "anyOrder": "Versets contenant tous ces mots",
-    "ayatResults": "Versets"
+    "ayatResults": "Versets",
+    "finderHint": "Une sourate et un verset, ou un mot",
+    "finderTips": "Tapez le nom d’une sourate et un numéro de verset pour y aller, ou un mot ou une phrase pour voir tous les versets qui le contiennent.",
+    "goTo": "Aller à",
+    "suraWord": "Sourate",
+    "recentSearches": "Recherches récentes",
+    "clearRecent": "Effacer",
+    "ayatCount": "{{count}} versets",
+    "similarWords": "Mots aux mêmes lettres",
+    "showMore": "Afficher plus"
   },
   "qibla": {
     "title": "Qibla",
@@ -769,7 +779,11 @@
     "translations": "Traductions des sens",
     "translationsNote": "Une traduction reconnue par langue, de la bibliothèque quran.com, gardée sur le téléphone après téléchargement. Une traduction rend le sens ; elle n'est pas le Coran lui-même.",
     "intro": "Intro",
-    "introOf": "Introduction de {{name}}"
+    "introOf": "Introduction de {{name}}",
+    "allTafsirs": "Tous les tafsirs",
+    "searchTafsirs": "Chercher un tafsir ou une traduction",
+    "groupArabic": "Tafsirs en arabe",
+    "groupOther": "Tafsirs dans d’autres langues"
   },
   "athan": {
     "title": "Réglages de l'adhan",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Mot suivant",
     "forgotWholeAyah": "Verset entier",
     "forgotWord": "Oublié, il vous a été montré",
-    "wsForgot": "Vous l’avez oublié et il vous a été montré ; cela compte comme une erreur"
+    "wsForgot": "Vous l’avez oublié et il vous a été montré ; cela compte comme une erreur",
+    "hiddenUntilSaid": "Les versets restent cachés jusqu’à ce que vous les récitiez.",
+    "showAyat": "Afficher les versets",
+    "hideAyat": "Masquer les versets"
   },
   "ruqyah": {
     "title": "Roqya",

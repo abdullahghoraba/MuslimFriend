@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { vi } from 'vitest';
 import { Capacitor } from '@capacitor/core';
 import { NativeAudio, QuranAudioState } from '../../native/quran-audio';
-import { AudioPlayerService } from './audio-player.service';
+import { AudioPlayerService, DOWNLOAD_RETRY } from './audio-player.service';
 import { AudioCatalogService, FullReciter, Moshaf } from './audio-catalog.service';
 import { RecitationService } from '../quran/recitation.service';
 import { QuranService } from '../quran/quran.service';
@@ -191,7 +191,8 @@ describe('downloading a whole recording', () => {
     expect([...disk.files].some((f) => f.endsWith('.part'))).toBe(false);
   });
 
-  it('gives up after three suras fail in a row (offline or the phone is full)', async () => {
+  it('gives up after three suras fail in a row (offline or the phone is full), each tried a few times first', async () => {
+    DOWNLOAD_RETRY.waitMs = 1;
     const player = TestBed.inject(AudioPlayerService);
     for (const s of [4, 5, 6, 7]) disk.failures.set(s, 9);
     expect(await player.downloadAll(moshaf, [4, 5, 6, 7])).toEqual({ downloaded: 0, failed: 3, stopped: 'failing' });

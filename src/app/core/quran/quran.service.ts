@@ -18,6 +18,7 @@ import {
   refAt,
   verseOfDayIndex,
 } from './quran-utils';
+import { AyahWords, Target, findTarget, prepareAyah, rankAyat } from './quran-find';
 
 export interface Ayah extends AyahRef {
   /** Global index 0..6235. */
@@ -49,7 +50,7 @@ export class QuranService {
   private readonly http = inject(HttpClient);
   private metaData?: QuranMeta;
   private texts: string[] = [];
-  private normalized?: string[];
+  private words?: AyahWords[];
   private suraIndex?: Map<number, SearchText>;
   private loading?: Promise<void>;
   private readonly tafsirCache = new Map<string, string[]>();
@@ -150,19 +151,22 @@ export class QuranService {
     return list[ref.aya - 1] ?? '';
   }
 
-  /** Arabic search, ignoring tashkeel and letter-form differences. Results in mushaf order. */
-  search(query: string, limit = 200): SearchHit[] {
-    const q = quranSearchKey(query);
-    if (normalizeArabic(query).length < 2 || !q) return [];
-    const keys = this.searchKeys();
-    const hits: SearchHit[] = [];
-    for (let i = 0; i < keys.length && hits.length < limit; i++) {
-      if (keys[i].includes(q)) {
-        const a = this.ayahAt(i);
-        hits.push({ ...a, page: this.pageOf(a) });
-      }
-    }
-    return hits;
+  /**
+   * The ayat with [query] (a word or a phrase, in everyday or mushaf spelling), best first: the word itself, then the
+   * same letters spelled otherwise, then words beginning with it, then words holding its letters (quran-find.ts).
+   * [total] counts them all; [hits] are the first [limit].
+   */
+  search(query: string, limit = 200): { hits: (SearchHit & { score: number })[]; total: number } {
+    if (normalizeArabic(query).replace(/ /g, '').length < 2 || !quranSearchKey(query)) return { hits: [], total: 0 };
+    this.words ??= this.texts.map(prepareAyah);
+    const ranked = rankAyat(this.words, query);
+    return {
+      total: ranked.length,
+      hits: ranked.slice(0, limit).map(({ index, score }) => {
+        const a = this.ayahAt(index);
+        return { ...a, page: this.pageOf(a), score };
+      }),
+    };
   }
 
   /** Suras by name (Arabic, transliterated or English, any spelling) or number; [among] narrows the list. */
@@ -171,34 +175,9 @@ export class QuranService {
     return searchList(among ?? this.suras, query, (x) => [this.suraIndex!.get(x.index)!], (x) => [x.index]);
   }
 
-  /**
-   * Ayat containing every word of [query] in any order (after an exact phrase finds nothing), e.g. "الصبر الصلاة".
-   * At most [limit].
-   */
-  searchWords(query: string, limit = 200): SearchHit[] {
-    const words = normalizeArabic(query).split(' ').filter((w) => w.length >= 2).map(quranSearchKey).filter(Boolean);
-    if (words.length < 2) return [];
-    const keys = this.searchKeys();
-    const hits: SearchHit[] = [];
-    for (let i = 0; i < keys.length && hits.length < limit; i++) {
-      if (words.every((w) => keys[i].includes(w))) {
-        const a = this.ayahAt(i);
-        hits.push({ ...a, page: this.pageOf(a) });
-      }
-    }
-    return hits;
-  }
-
-  /** Number of matches without the limit (for "n results"). */
-  countMatches(query: string): number {
-    const q = quranSearchKey(query);
-    if (normalizeArabic(query).length < 2 || !q) return 0;
-    return this.searchKeys().filter((t) => t.includes(q)).length;
-  }
-
-  private searchKeys(): string[] {
-    this.normalized ??= this.texts.map(quranSearchKey);
-    return this.normalized;
+  /** Where [query] asks to go: «البقرة 255», «2:255», «سورة يس», «صفحة 50», «جزء 30» (quran-find.ts). */
+  target(query: string): Target | null {
+    return findTarget(query, (s) => this.sura(s)?.ayas ?? 0, (name) => this.searchSuras(name).map((s) => s.index));
   }
 
   verseOfDay(date = new Date()): Ayah {

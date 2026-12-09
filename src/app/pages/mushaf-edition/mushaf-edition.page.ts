@@ -16,7 +16,7 @@ import { AyahRef, normalizeArabic, splitBasmala } from '../../core/quran/quran-u
 import { SettingsService } from '../../core/services/settings.service';
 import { ReadingScreenService } from '../../core/services/reading-screen.service';
 import { ShareService } from '../../core/services/share.service';
-import { TafsirSheetComponent } from '../mushaf/tafsir-sheet.component';
+import { openTafsirSheet } from '../mushaf/tafsir-sheet.component';
 import { WordByWordSheetComponent } from '../mushaf/word-by-word-sheet.component';
 
 interface Block {
@@ -275,8 +275,7 @@ export class MushafEditionPage {
   async openTafsir(): Promise<void> {
     const ref = this.selected();
     if (!ref) return;
-    const modal = await this.modals.create({ component: TafsirSheetComponent, componentProps: { ayahRef: ref }, breakpoints: [0, 0.5, 1], initialBreakpoint: 0.5 });
-    await modal.present();
+    await openTafsirSheet(this.modals, ref);
   }
 
   async openWords(): Promise<void> {

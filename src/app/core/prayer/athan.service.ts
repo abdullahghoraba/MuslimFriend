@@ -9,6 +9,7 @@ import { intlLocale } from '../models';
 import { ATHAN_RECORDINGS, AthanRecording, DEFAULT_RECORDING } from './athan-sounds';
 import { PrayerSettings, nightTimes, prayerKey, prayerTimesFor } from './prayer-times';
 import { hijriOf } from './islamic-calendar';
+import { fetchRetry } from '../util/net';
 
 export const ATHAN_PLUGIN = new InjectionToken<AthanPluginMethods>('ATHAN_PLUGIN', {
   providedIn: 'root',
@@ -320,7 +321,7 @@ export class AthanService {
   }
 
   private async saveRecording(id: string, url: string, ext: AthanRecording['ext'], name: string): Promise<AthanSound> {
-    const res = await fetch(url);
+    const res = await fetchRetry(url, {}, { timeoutMs: 0 });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const blob = await res.blob();
     const data = await new Promise<string>((resolve, reject) => {

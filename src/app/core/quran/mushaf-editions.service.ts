@@ -7,6 +7,7 @@ import { Preferences } from '@capacitor/preferences';
 import { AyahRef } from './quran-utils';
 import { MadinahLinesData, MushafLayout, madinahLayout, shamarlyLayout } from './mushaf-layout';
 import { MadinahQcfData, MadinahQpcData, QCF_SURAH_NAMES_FAMILY, QCF_SURAH_NAMES_URL, qcfFamily, qpcAyahTexts } from './madinah-page';
+import { fetchRetry, retry } from '../util/net';
 
 /**
  * Mushaf editions:
@@ -188,15 +189,15 @@ export class MushafEditionsService {
     this.progress.set({ id, done: -1 });
     try {
       if (e.kind === 'tajweed') {
-        const res = await firstValueFrom(this.http.get<{ verses: { text_uthmani_tajweed: string }[] }>(TAJWEED_URL));
+        const res = await retry(() => firstValueFrom(this.http.get<{ verses: { text_uthmani_tajweed: string }[] }>(TAJWEED_URL)));
         if (res.verses?.length !== 6236) throw new Error('incomplete');
         await this.write(`${DIR}/tajweed.json`, JSON.stringify(res.verses.map((v) => v.text_uthmani_tajweed)));
         this.tajweed = undefined;
       } else if (e.kind === 'riwaya' && e.kfgqpc) {
         const k = e.kfgqpc;
         const [rows, font] = await Promise.all([
-          fetch(`${KFGQPC}/${k.folder}/data/${k.data}`).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))),
-          fetch(`${KFGQPC}/${k.folder}/font/${k.font}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))),
+          fetchRetry(`${KFGQPC}/${k.folder}/data/${k.data}`, {}, { timeoutMs: 0 }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status))))),
+          fetchRetry(`${KFGQPC}/${k.folder}/font/${k.font}`, {}, { timeoutMs: 0 }).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))),
         ]);
         const mushaf = riwayaFromKfgqpc(JSON.parse(rows.replace(/^﻿/, '')));
         if (mushaf.pages.length < 600) throw new Error('incomplete');
@@ -214,8 +215,9 @@ export class MushafEditionsService {
           while (next < todo.length && !this.cancel) {
             const p = todo[next++];
             const path = `${DIR}/shamarly/${pad(p)}.png`;
-            await Filesystem.downloadFile({ url: `${base}/${pad(p)}.png`, path, directory: Directory.Data, recursive: true })
-              .catch(() => Filesystem.downloadFile({ url: shamarlyUrl(p), path, directory: Directory.Data, recursive: true }));
+            // Each page tried on both servers, and again after a pause (a long download meets a weak moment).
+            await retry(() => Filesystem.downloadFile({ url: `${base}/${pad(p)}.png`, path, directory: Directory.Data, recursive: true })
+              .catch(() => Filesystem.downloadFile({ url: shamarlyUrl(p), path, directory: Directory.Data, recursive: true })), 3, 1500);
             this.shamarlyPages.add(p);
             this.progress.set({ id, done: this.shamarlyPages.size / map.pages });
           }
@@ -399,7 +401,7 @@ export class MushafEditionsService {
       }
     }
     if (!bytes) {
-      const res = await fetch(url);
+      const res = await fetchRetry(url);
       if (!res.ok) throw new Error(String(res.status));
       bytes = await res.arrayBuffer();
       if (native) await Filesystem.writeFile({ path, data: toBase64(bytes), directory: Directory.Data, recursive: true }).catch(() => {});

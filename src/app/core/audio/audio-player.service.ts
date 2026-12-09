@@ -6,6 +6,10 @@ import { AudioCatalogService, FullReciter, Moshaf, Radio } from './audio-catalog
 import { AudioFocusService } from './audio-focus.service';
 import { QuranService } from '../quran/quran.service';
 import { NativeAudio, QuranAudioItem, QuranAudioState } from '../../native/quran-audio';
+import { retry } from '../util/net';
+
+/** A sura file's attempts, and the wait before the second (doubled after); an object so tests can shorten the wait. */
+export const DOWNLOAD_RETRY = { tries: 3, waitMs: 1500 };
 
 export type NowPlaying =
   | { kind: 'sura'; reciter: FullReciter; moshaf: Moshaf; sura: number }
@@ -242,9 +246,14 @@ export class AudioPlayerService {
     return this.downloaded()[m.id]?.includes(sura) ?? false;
   }
 
+  /** Single suras asked for while one is downloading wait their turn (before, a second tap said «تعذّر التنزيل»). */
+  private single: Promise<unknown> = Promise.resolve();
+
   async downloadSura(m: Moshaf, sura: number): Promise<boolean> {
-    if (!this.canDownload || this.download() || this.queue()) return false;
-    return this.fetchSura(m, sura);
+    if (!this.canDownload || this.queue()) return false;
+    const run = this.single.then(() => (this.isDownloaded(m, sura) ? true : this.fetchSura(m, sura)));
+    this.single = run.catch(() => undefined);
+    return run;
   }
 
   /** The suras of [m] not on the phone yet, and their total size in bytes (0 when the server would not say). */
@@ -309,7 +318,8 @@ export class AudioPlayerService {
       if (p.url === url && p.contentLength > 0) this.download.set({ moshaf: m.id, sura, progress: p.bytes / p.contentLength });
     });
     try {
-      await Filesystem.downloadFile({ url, path: partial, directory: Directory.Data, recursive: true, progress: true });
+      // Tried again on a dropped connection (a sura is several megabytes: a weak signal often cuts one off).
+      await retry(() => Filesystem.downloadFile({ url, path: partial, directory: Directory.Data, recursive: true, progress: true }), DOWNLOAD_RETRY.tries, DOWNLOAD_RETRY.waitMs);
       // Renamed only once complete, so a cut-off download is never played as a whole sura.
       await Filesystem.rename({ from: partial, to: `${folder(m)}/${suraFile(sura)}`, directory: Directory.Data });
       this.downloaded.update((d) => ({ ...d, [m.id]: [...new Set([...(d[m.id] ?? []), sura])] }));

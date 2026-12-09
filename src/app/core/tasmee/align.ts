@@ -54,6 +54,9 @@ function wordSimilarity(a: string, b: string): number {
   let v = memo.get(k);
   if (v === undefined) {
     v = Math.max(similarity(a, b), similarity(soundKey(a), soundKey(b)) - 0.04);
+    // A three-letter word heard with one letter off is the word, as a longer word with one letter off already was
+    // (1 - 1/3 fell just under SAME): readers' «عَلِمَ», «قَوْم», «نَار» were marked wrong for one letter misheard.
+    if (v < SAME && Math.max(a.length, b.length) === 3 && Math.min(a.length, b.length) >= 2 && Math.abs(v - 2 / 3) < 1e-9) v = SAME;
     if (memo.size > 200000) memo.clear();
     memo.set(k, v);
   }

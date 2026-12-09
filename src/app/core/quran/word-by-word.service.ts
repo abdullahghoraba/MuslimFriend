@@ -2,6 +2,10 @@ import { Injectable, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Preferences } from '@capacitor/preferences';
+import { fetchRetry } from '../util/net';
+
+/** The wait before asking quran.com again after a failed try (an object so tests can shorten it). */
+export const WBW_RETRY_WAIT = { ms: 800 };
 
 /** One word of an ayah: the Uthmani text, its pronunciation, its meaning and its recitation. */
 export interface QuranWord {
@@ -88,7 +92,7 @@ export class WordByWordService {
   }
 
   private async fetch(sura: number, lang: WordLang, key: string): Promise<QuranWord[][]> {
-    const res = await fetch(`${API}/${sura}?language=${lang}&words=true&word_fields=text_uthmani&fields=verse_key&per_page=300`);
+    const res = await fetchRetry(`${API}/${sura}?language=${lang}&words=true&word_fields=text_uthmani&fields=verse_key&per_page=300`, {}, { tries: 2, backoffMs: WBW_RETRY_WAIT.ms });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const words = parseWords(await res.json());
     if (!words.length) throw new Error('No words');

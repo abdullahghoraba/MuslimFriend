@@ -18,7 +18,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { REMOTE_TAFSIRS, REMOTE_TRANSLATIONS, RemoteTafsir, TafsirLibraryService, tafsirName, translationFor } from '../../core/quran/tafsir-library.service';
+import { REMOTE_TAFSIRS, REMOTE_TRANSLATIONS, beforeLast, RemoteTafsir, TafsirLibraryService, tafsirName, translationFor } from '../../core/quran/tafsir-library.service';
 import { SettingsService } from '../../core/services/settings.service';
 
 /** Download extra tafsirs once and read them offline. Bundled tafsirs are always offline. */
@@ -82,43 +82,44 @@ import { SettingsService } from '../../core/services/settings.service';
 
       <ion-list inset>
         <ion-list-header>{{ 'tafsirLib.downloadable' | translate }}</ion-list-header>
-        @for (t of remote; track t.apiId) {
-          <ion-item lines="full">
-            <ion-label class="ion-text-wrap">
-              <h3>{{ name(t) }}</h3>
-              <p>
-                {{ 'tafsirLib.offlineCount' | translate: { n: count(t), total: 114 } }}
-                · ~{{ t.sizeMb }} {{ 'common.mb' | translate }}
-              </p>
-              @if (lib.progress()?.apiId === t.apiId) {
-                <ion-progress-bar [value]="(lib.progress()?.done ?? 0) / 114" />
-              }
-            </ion-label>
-            @if (lib.progress()?.apiId === t.apiId) {
-              <ion-button slot="end" fill="clear" (click)="lib.cancelDownload()">{{ 'common.cancel' | translate }}</ion-button>
-            } @else if (count(t) === 114) {
+        <!-- Tafsirs built into this copy of the app sit with the others (before the last), already saved. -->
+        @for (t of remote(); track t.apiId) {
+          @if (t.bundledFile) {
+            <ion-item lines="full">
+              <ion-label class="ion-text-wrap">
+                <h3>{{ name(t) }}</h3>
+                <p>{{ 'tafsirLib.offlineCount' | translate: { n: 114, total: 114 } }} · ~{{ t.sizeMb }} {{ 'common.mb' | translate }}</p>
+              </ion-label>
               <ion-button slot="end" fill="clear" color="danger" (click)="remove(t)" [attr.aria-label]="('common.delete' | translate) + ' ' + name(t)">
                 <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true" />
               </ion-button>
-            } @else {
-              <ion-button slot="end" fill="clear" [disabled]="!!lib.progress()" (click)="download(t)"
-                          [attr.aria-label]="('tafsirLib.download' | translate) + ' ' + name(t)">
-                <ion-icon slot="icon-only" name="cloud-download-outline" aria-hidden="true" />
-              </ion-button>
-            }
-          </ion-item>
-        }
-        <!-- Tafsirs built into this copy of the app sit with the others, already saved. -->
-        @for (t of builtIn(); track t.apiId) {
-          <ion-item lines="full">
-            <ion-label class="ion-text-wrap">
-              <h3>{{ name(t) }}</h3>
-              <p>{{ 'tafsirLib.offlineCount' | translate: { n: 114, total: 114 } }} · ~{{ t.sizeMb }} {{ 'common.mb' | translate }}</p>
-            </ion-label>
-            <ion-button slot="end" fill="clear" color="danger" (click)="remove(t)" [attr.aria-label]="('common.delete' | translate) + ' ' + name(t)">
-              <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true" />
-            </ion-button>
-          </ion-item>
+            </ion-item>
+          } @else {
+            <ion-item lines="full">
+              <ion-label class="ion-text-wrap">
+                <h3>{{ name(t) }}</h3>
+                <p>
+                  {{ 'tafsirLib.offlineCount' | translate: { n: count(t), total: 114 } }}
+                  · ~{{ t.sizeMb }} {{ 'common.mb' | translate }}
+                </p>
+                @if (lib.progress()?.apiId === t.apiId) {
+                  <ion-progress-bar [value]="(lib.progress()?.done ?? 0) / 114" />
+                }
+              </ion-label>
+              @if (lib.progress()?.apiId === t.apiId) {
+                <ion-button slot="end" fill="clear" (click)="lib.cancelDownload()">{{ 'common.cancel' | translate }}</ion-button>
+              } @else if (count(t) === 114) {
+                <ion-button slot="end" fill="clear" color="danger" (click)="remove(t)" [attr.aria-label]="('common.delete' | translate) + ' ' + name(t)">
+                  <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true" />
+                </ion-button>
+              } @else {
+                <ion-button slot="end" fill="clear" [disabled]="!!lib.progress()" (click)="download(t)"
+                            [attr.aria-label]="('tafsirLib.download' | translate) + ' ' + name(t)">
+                  <ion-icon slot="icon-only" name="cloud-download-outline" aria-hidden="true" />
+                </ion-button>
+              }
+            </ion-item>
+          }
         }
       </ion-list>
       <p class="note">{{ 'tafsirLib.note' | translate }}</p>
@@ -158,7 +159,8 @@ export class TafsirLibraryPage {
   private readonly toasts = inject(ToastController);
   private readonly translate = inject(TranslateService);
 
-  readonly remote = REMOTE_TAFSIRS;
+  /** The downloadable tafsirs, with those built into this copy before the last. */
+  readonly remote = computed(() => beforeLast(REMOTE_TAFSIRS, this.builtIn()));
   readonly lang = computed(() => this.settings.settings().language);
   readonly bundled = computed(() => [this.lang() === 'ar' ? 'التفسير الميسر' : 'Al-Muyassar']);
 

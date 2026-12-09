@@ -6,6 +6,7 @@ import { AudioFocusService } from '../audio/audio-focus.service';
 import { NativeAudio, QuranAudioItem, QuranAudioState } from '../../native/quran-audio';
 import { AyahRef } from './quran-utils';
 import { QuranService } from './quran.service';
+import { eachLimit, fetchRetry } from '../util/net';
 
 export interface Reciter {
   /** EveryAyah folder name. */
@@ -584,20 +585,26 @@ export class RecitationService {
     this.cancelDownload = false;
     this.download.set({ reciterId, sura, done: 0, total });
     try {
-      for (let aya = 1; aya <= total; aya++) {
-        if (this.cancelDownload) return false;
+      // Four ayat at a time, each tried again on a dropped connection (one failed request among a long sura's
+      // ayat stopped the whole download). Ayat already saved are kept: downloading again goes on from there.
+      let done = 0;
+      const ayat = Array.from({ length: total }, (_, i) => i + 1);
+      await eachLimit(ayat, 4, async (aya) => {
+        if (this.cancelDownload) throw new Error('cancelled');
         const path = `audio/${reciterId}/${fileName({ sura, aya })}`;
         const exists = await Filesystem.stat({ path, directory: Directory.Data }).then(() => true, () => false);
         if (!exists) {
-          const res = await fetch(`${AUDIO_BASE}/${reciterId}/${fileName({ sura, aya })}`);
+          const res = await fetchRetry(`${AUDIO_BASE}/${reciterId}/${fileName({ sura, aya })}`, {}, { tries: 4, timeoutMs: 60_000 });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await blobToBase64(await res.blob());
           await Filesystem.writeFile({ path, data, directory: Directory.Data, recursive: true });
         }
-        this.download.set({ reciterId, sura, done: aya, total });
-      }
-      return true;
-    } catch {
+        this.download.set({ reciterId, sura, done: ++done, total });
+      });
+      return !this.cancelDownload;
+    } catch (e) {
+      if (this.cancelDownload) return false;
+      console.warn('[recitation] sura download failed', sura, e);
       this.error.set('download');
       return false;
     } finally {

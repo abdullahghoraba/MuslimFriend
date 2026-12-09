@@ -1,7 +1,7 @@
 import texts from '../../../../public/assets/quran/text.json';
 import metaJson from '../../../../public/assets/quran/meta.json';
 import { QuranMeta, globalIndex, normalizeArabic, quranSearchKey, refAt } from './quran-utils';
-import { highlight } from '../../pages/quran-search/quran-search.page';
+import { highlight } from '../../pages/quran-search/quran-finder.component';
 
 const meta = metaJson as QuranMeta;
 const keys = (texts as string[]).map(quranSearchKey);

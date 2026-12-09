@@ -154,10 +154,11 @@ export class AudioCatalogService {
    * Reciters matching [query] (name in any spelling, and words of their recordings: "الحصري ورش", "minshawi
    * mujawwad"), with a recording in riwayah [rewaya] (0 = any) and of [style] (null = any); best matches first.
    */
-  searchReciters(query: string, rewaya = 0, style: MoshafStyle | null = null): FullReciter[] {
+  /** [namesOnly]: by the reciter's name, not by his recordings' names («المعلم» is no reciter). */
+  searchReciters(query: string, rewaya = 0, style: MoshafStyle | null = null, namesOnly = false): FullReciter[] {
     const index = this.reciterIndex();
     const list = this.reciters().filter((r) => r.moshaf.some((m) => (!rewaya || m.rewaya === rewaya) && (!style || moshafStyle(m) === style)));
-    return searchList(list, query, (r) => index.get(r.id) ?? []);
+    return searchList(list, query, (r) => (namesOnly ? (index.get(r.id) ?? []).slice(0, 1) : (index.get(r.id) ?? [])));
   }
 
   searchRadios(query: string): Radio[] {

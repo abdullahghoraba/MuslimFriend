@@ -28,7 +28,9 @@ for (const f of files) {
     if (head.type !== 'al-uns-billah-tafsir' && head.type !== 'muslim-friend-tafsir') continue;
     mkdirSync(target, { recursive: true });
     copyFileSync(path, resolve(target, basename(f)));
-    index.push({ file: basename(f), name: head.name ?? basename(f) });
+    // Its names as the app shows them (as parseTafsirFile makes them): an installed copy takes a new name from here.
+    const name = head.name ?? basename(f);
+    index.push({ file: basename(f), name, nameAr: head.author ? `${name} - ${head.author}` : name, nameEn: head.nameEn || name, source: head.source ?? '' });
   } catch {
     console.warn('personal tafsir: skipped unreadable', f);
   }

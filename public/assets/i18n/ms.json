@@ -33,7 +33,8 @@
     "off": "Mati",
     "mb": "MB",
     "search": "Cari",
-    "noResults": "Tiada hasil"
+    "noResults": "Tiada hasil",
+    "copy": "Salin"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Qari",
     "ayat": "ayat",
     "anyOrder": "Ayat yang mengandungi semua perkataan ini",
-    "ayatResults": "Ayat"
+    "ayatResults": "Ayat",
+    "finderHint": "Surah dan ayat, atau satu perkataan",
+    "finderTips": "Taip nama surah dan nombor ayat untuk ke sana, atau perkataan atau frasa untuk melihat semua ayat yang mengandunginya.",
+    "goTo": "Pergi ke",
+    "suraWord": "Surah",
+    "recentSearches": "Carian terkini",
+    "clearRecent": "Kosongkan",
+    "ayatCount": "{{count}} ayat",
+    "similarWords": "Perkataan dengan huruf yang sama",
+    "showMore": "Tunjuk lagi"
   },
   "qibla": {
     "title": "Kiblat",
@@ -769,7 +779,11 @@
     "translations": "Terjemahan makna Al-Quran",
     "translationsNote": "Satu terjemahan terkenal bagi setiap bahasa daripada perpustakaan quran.com, disimpan pada telefon selepas dimuat turun. Terjemahan menyampaikan makna; ia bukan Al-Quran itu sendiri.",
     "intro": "Pengenalan",
-    "introOf": "Pengenalan surah {{name}}"
+    "introOf": "Pengenalan surah {{name}}",
+    "allTafsirs": "Semua tafsir",
+    "searchTafsirs": "Cari tafsir atau terjemahan",
+    "groupArabic": "Tafsir dalam bahasa Arab",
+    "groupOther": "Tafsir dalam bahasa lain"
   },
   "athan": {
     "title": "Tetapan azan",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Perkataan seterusnya",
     "forgotWholeAyah": "Seluruh ayat",
     "forgotWord": "Terlupa, ditunjukkan kepada anda",
-    "wsForgot": "Anda terlupa bahagian ini dan ia ditunjukkan kepada anda; dikira sebagai kesilapan"
+    "wsForgot": "Anda terlupa bahagian ini dan ia ditunjukkan kepada anda; dikira sebagai kesilapan",
+    "hiddenUntilSaid": "Ayat kekal tersembunyi sehingga anda membacanya.",
+    "showAyat": "Tunjukkan ayat",
+    "hideAyat": "Sembunyikan ayat"
   },
   "ruqyah": {
     "title": "Ruqyah",

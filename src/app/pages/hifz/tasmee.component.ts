@@ -266,11 +266,19 @@ export class TasmeeComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
+    document.addEventListener('visibilitychange', this.onHidden);
     await Promise.all([this.tasmee.load(), this.quran.load().catch(() => undefined)]);
     this.tajweedPrefs.set(await this.tajweed.prefs());
   }
 
+  /** The app sent to the background (home button, screen locked): listening stops, it does not go on unseen. */
+  private readonly onHidden = () => {
+    if (document.visibilityState === 'hidden') void this.stop();
+  };
+
   ngOnDestroy(): void {
+    document.removeEventListener('visibilitychange', this.onHidden);
+    this.startToken++;
     void this.engine?.stop();
     void KeepAwake.allowSleep().catch(() => undefined);
   }
@@ -329,8 +337,14 @@ export class TasmeeComponent implements OnInit, OnDestroy {
     await this.tasmee.setPrefs({ engine: 'phone' });
   }
 
+  /** Counts starts: a stop (or leaving the page) while the microphone is still opening cancels that start. */
+  private startToken = 0;
+  private starting = false;
+
   async start(): Promise<void> {
-    if (this.state() === 'listening') return;
+    if (this.state() === 'listening' || this.starting) return;
+    const token = ++this.startToken;
+    this.peek.set(false);
     if (this.state() === 'done' || this.state() === 'idle') this.reset();
     this.error.set(null);
     const engine: TasmeeEngine = this.tasmee.prefs().engine === 'offline' && this.offlineReady() ? 'offline' : 'phone';
@@ -366,10 +380,13 @@ export class TasmeeComponent implements OnInit, OnDestroy {
         return keep;
       },
       onPartial: (t) => {
+        // Once stopped, nothing more shows as it is being said (the phrase said before the stop still comes as final).
+        if (this.state() !== 'listening') return;
         this.partial.set(t);
         this.check();
       },
       onLevel: (l) => {
+        if (this.state() !== 'listening') return;
         this.level.set(l);
         const now = Date.now();
         if (l > 0.04 || !this.lastSound) this.lastSound = now;
@@ -381,15 +398,17 @@ export class TasmeeComponent implements OnInit, OnDestroy {
         if (code === '2' || code === 'network') this.error.set('network');
       },
     };
+    this.starting = true;
     try {
-      if (engine === 'offline') {
-        const e = new QuranSpeech();
-        this.engine = e;
-        await e.start(cb);
-      } else {
-        const e = new PhoneSpeech();
-        this.engine = e;
-        await e.start(cb, this.biasPhrases());
+      const e = engine === 'offline' ? new QuranSpeech() : new PhoneSpeech();
+      this.engine = e;
+      if (e instanceof QuranSpeech) await e.start(cb);
+      else await e.start(cb, this.biasPhrases());
+      if (token !== this.startToken) {
+        // Stopped (or the page left) while the microphone was opening: it is not left listening.
+        await e.stop();
+        if (this.engine === e) this.engine = null;
+        return;
       }
       this.state.set('listening');
       await KeepAwake.keepAwake().catch(() => undefined);
@@ -397,18 +416,24 @@ export class TasmeeComponent implements OnInit, OnDestroy {
       this.engine = null;
       const code = (e as { code?: string; name?: string })?.code ?? (e as { name?: string })?.name;
       this.error.set(code === 'DENIED' || code === 'NotAllowedError' ? 'denied' : 'unavailable');
+    } finally {
+      this.starting = false;
     }
   }
 
   /** Pause (keeps what was recited). */
   async stop(): Promise<void> {
+    this.startToken++;
     if (this.state() !== 'listening') return;
-    await this.engine?.stop();
+    // Stopped at once: the words stop moving the moment the button is pressed, before the microphone has closed.
+    const engine = this.engine;
     this.engine = null;
+    this.state.set('stopped');
+    this.partial.set('');
     this.level.set(0);
     this.quiet.set(false);
     this.lastSound = 0;
-    this.state.set('stopped');
+    await engine?.stop();
     await KeepAwake.allowSleep().catch(() => undefined);
   }
 
@@ -773,15 +798,18 @@ export class TasmeeComponent implements OnInit, OnDestroy {
    */
   shown(i: number): boolean {
     if (!this.tasmee.prefs().hideText) return true;
-    // Before starting, the ayat chosen are shown (to look at them once more); they hide when the reciting starts.
-    if (this.state() === 'idle') return true;
+    // Before starting they stay hidden too (from memory): «عرض الآيات» shows them, to look once more first.
+    if (this.state() === 'idle') return this.peek();
     // Forgotten and shown on request: it stays shown (marked as forgotten).
     if (this.forgotten().has(i)) return true;
     // Finished: what was recited is shown (to see the mistakes), not the ayat after where the reader stopped.
     if (this.state() === 'done') return i < this.reachedAt();
     const results = this.results();
     const status = results[i]?.status;
-    if (!status || status === 'pending' || status === 'skipped') return false;
+    // Only a word said right appears: a word said wrongly shows as a red gap (with what was heard), not the answer.
+    if (!status || status === 'pending' || status === 'skipped' || status === 'wrong') return false;
+    // Accepted on a second look at the audio: only once the reader has gone on past it.
+    if (results[i].rescued && !results[i].settled) return false;
     // The run of heard words this one belongs to, and the skipped words before that run.
     let start = i;
     while (start > 0 && results[start - 1].status !== 'skipped' && results[start - 1].status !== 'pending') start--;
@@ -792,6 +820,9 @@ export class TasmeeComponent implements OnInit, OnDestroy {
     for (let k = start; k < results.length && (results[k].status === 'correct' || results[k].status === 'wrong'); k++) run++;
     return run >= 4;
   }
+
+  /** Before starting, from memory: the ayat shown for a last look (hidden by default). */
+  readonly peek = signal(false);
 
   /** Words shown because the reader, reciting from memory, said they forgot them: they count as mistakes. */
   readonly forgotten = signal<ReadonlySet<number>>(new Set());

@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Preferences } from '@capacitor/preferences';
 import { splitBook } from './tafsir-passages';
+import { fetchRetry } from '../util/net';
 
 export interface RemoteTafsir {
   /** quran.com API resource id (or IMPORTED_BASE + n for a tafsir imported from a file). */
@@ -204,6 +205,11 @@ export const REMOTE_TAFSIRS: RemoteTafsir[] = [
   ...spa5k(700_031, 'ar-tafsir-al-jami-al-wajiz', 'الجامع الوجيز - د. أيمن العامر (CC BY-ND)', "Al-Jami' al-Wajiz (CC BY-ND 4.0)", 10),
 ];
 
+/** [list] with [extra] put in before its last item (tafsirs built into a personal copy sit there, not on top). */
+export function beforeLast<T>(list: readonly T[], extra: readonly T[]): T[] {
+  return list.length ? [...list.slice(0, -1), ...extra, list[list.length - 1]] : [...extra];
+}
+
 /** A tafsir served as static per-sura JSON files by the open spa5k/tafsir_api dataset. */
 function spa5k(apiId: number, slug: string, nameAr: string, nameEn: string, sizeMb: number): RemoteTafsir[] {
   return [{ apiId, slug, nameAr, nameEn, lang: 'ar', sizeMb, provider: 'spa5k' }];
@@ -249,8 +255,11 @@ export class TafsirLibraryService {
   readonly offlineCounts = signal<Record<number, number>>({});
   /** Tafsirs the user imported from files on the device. */
   readonly imported = signal<RemoteTafsir[]>([]);
-  /** Every non-bundled tafsir: imported/personal ones first, then downloadable tafsirs and translations. */
-  readonly all = computed(() => [...this.imported(), ...REMOTE_TAFSIRS, ...REMOTE_TRANSLATIONS]);
+  /** Every non-bundled tafsir: those imported from files, the downloadable tafsirs (with those built into a personal copy before the last), then translations. */
+  readonly all = computed(() => {
+    const imported = this.imported();
+    return [...imported.filter((t) => !t.bundledFile), ...beforeLast(REMOTE_TAFSIRS, imported.filter((t) => t.bundledFile)), ...REMOTE_TRANSLATIONS];
+  });
   private importedLoaded?: Promise<void>;
 
   find(apiId: number): RemoteTafsir | undefined {
@@ -287,7 +296,7 @@ export class TafsirLibraryService {
    * They are installed once, on first start, so they work offline with nothing to download.
    */
   private async installBundled(): Promise<void> {
-    let index: { file: string; name: string }[];
+    let index: { file: string; name: string; nameAr?: string; nameEn?: string; source?: string }[];
     try {
       const res = await fetch('assets/personal-tafsir/index.json');
       if (!res.ok) return;
@@ -299,7 +308,15 @@ export class TafsirLibraryService {
     const dismissed: string[] = value ? JSON.parse(value) : [];
     for (const item of index) {
       const installed = this.imported().find((t) => t.bundledFile === item.file);
-      if (dismissed.includes(item.file) || (installed && (installed.rev ?? 1) >= BUNDLED_REV)) continue;
+      if (dismissed.includes(item.file)) continue;
+      if (installed && (installed.rev ?? 1) >= BUNDLED_REV) {
+        // Installed already: only its names follow the file's (renamed without installing it again).
+        const names = { nameAr: item.nameAr ?? installed.nameAr, nameEn: item.nameEn ?? installed.nameEn, source: item.source ?? installed.source };
+        if (names.nameAr !== installed.nameAr || names.nameEn !== installed.nameEn || names.source !== installed.source) {
+          await this.saveImported(this.imported().map((t) => (t.apiId === installed.apiId ? { ...t, ...names } : t)));
+        }
+        continue;
+      }
       try {
         const res = await fetch('assets/personal-tafsir/' + encodeURIComponent(item.file));
         if (!res.ok) continue;
@@ -482,7 +499,7 @@ export class TafsirLibraryService {
     const out: string[] = Array.from({ length: ayas }, () => '');
     let page: number | null = 1;
     while (page) {
-      const res = await fetch(`${API}/tafsirs/${apiId}/by_chapter/${sura}?per_page=50&page=${page}`);
+      const res = await fetchRetry(`${API}/tafsirs/${apiId}/by_chapter/${sura}?per_page=50&page=${page}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = (await res.json()) as ApiPage;
       for (const t of body.tafsirs) {
@@ -495,7 +512,7 @@ export class TafsirLibraryService {
   }
 
   private async fetchTranslation(id: number, sura: number, ayas: number): Promise<string[]> {
-    const res = await fetch(`${API}/quran/translations/${id}?chapter_number=${sura}&fields=verse_key`);
+    const res = await fetchRetry(`${API}/quran/translations/${id}?chapter_number=${sura}&fields=verse_key`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const body = (await res.json()) as { translations: { verse_key: string; text: string }[] };
     const out: string[] = Array.from({ length: ayas }, () => '');
@@ -511,7 +528,7 @@ export class TafsirLibraryService {
     let lastError: unknown;
     for (const base of SPA5K_URLS) {
       try {
-        const res = await fetch(`${base}/${slug}/${sura}.json`);
+        const res = await fetchRetry(`${base}/${slug}/${sura}.json`, {}, { tries: 2 });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return spa5kToAyat((await res.json()) as { ayah: number; text: string }[], ayas);
       } catch (e) {
@@ -525,7 +542,7 @@ export class TafsirLibraryService {
     let pending = this.archiveLoads.get(info.apiId);
     if (!pending) {
       pending = (async () => {
-        const res = await fetch(info.archiveUrl!);
+        const res = await fetchRetry(info.archiveUrl!, {}, { timeoutMs: 0 });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = await res.arrayBuffer();
         const html = new TextDecoder('windows-1256').decode(buf);

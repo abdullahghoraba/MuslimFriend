@@ -40,6 +40,7 @@ export function foldLatin(s: string): string {
  */
 export function skeleton(latin: string): string {
   return latin
+    .replace(/([aeiou])h$/, '$1') // «Baqarah» is «Baqara»
     .replace(/[^a-z0-9]/g, '')
     .replace(/q/g, 'k')
     .replace(/ph/g, 'f')

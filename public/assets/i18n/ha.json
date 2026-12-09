@@ -33,7 +33,8 @@
     "off": "A kashe",
     "mb": "MB",
     "search": "Nema",
-    "noResults": "Babu sakamako"
+    "noResults": "Babu sakamako",
+    "copy": "Kwafi"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Masu karatu",
     "ayat": "ayoyi",
     "anyOrder": "Ayoyin da ke da duk waɗannan kalmomi",
-    "ayatResults": "Ayoyi"
+    "ayatResults": "Ayoyi",
+    "finderHint": "Sura da aya, ko kalma",
+    "finderTips": "Rubuta sunan sura da lambar aya don zuwa can, ko kalma ko jimla don ganin duk ayoyin da ke dauke da ita.",
+    "goTo": "Je zuwa",
+    "suraWord": "Sura",
+    "recentSearches": "Binciken kwanan nan",
+    "clearRecent": "Share",
+    "ayatCount": "Ayoyi {{count}}",
+    "similarWords": "Kalmomi masu haruffa iri daya",
+    "showMore": "Nuna karin"
   },
   "qibla": {
     "title": "Alƙibla",
@@ -769,7 +779,11 @@
     "translations": "Fassarorin ma'anonin Alƙur'ani",
     "translationsNote": "Fassara ɗaya sananniya ga kowane harshe daga ɗakin karatu na quran.com, ana ajiye ta a waya bayan saukewa. Fassara tana isar da ma'ana; ba ita ce Alƙur'ani kansa ba.",
     "intro": "Gabatarwa",
-    "introOf": "Gabatarwar surar {{name}}"
+    "introOf": "Gabatarwar surar {{name}}",
+    "allTafsirs": "Dukkan tafsiri",
+    "searchTafsirs": "Nemo tafsiri ko fassara",
+    "groupArabic": "Tafsiri da Larabci",
+    "groupOther": "Tafsiri da wasu harsuna"
   },
   "athan": {
     "title": "Saitunan kiran sallah",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Kalma ta gaba",
     "forgotWholeAyah": "Dukan aya",
     "forgotWord": "An manta, an nuna maka",
-    "wsForgot": "Ka manta da wannan kuma an nuna maka; ana ƙirga shi a matsayin kuskure"
+    "wsForgot": "Ka manta da wannan kuma an nuna maka; ana ƙirga shi a matsayin kuskure",
+    "hiddenUntilSaid": "Ayoyin suna boye har sai kun karanta su.",
+    "showAyat": "Nuna ayoyi",
+    "hideAyat": "Boye ayoyi"
   },
   "ruqyah": {
     "title": "Ruƙiyya ta shari'a",

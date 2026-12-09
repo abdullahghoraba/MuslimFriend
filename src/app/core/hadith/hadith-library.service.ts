@@ -4,6 +4,7 @@ import { HadithStorage } from './hadith-storage.service';
 import { dailyCandidates, isGoodDaily, localDay } from './daily-online';
 import { isChainOnly } from './hadith-explain';
 import { DailyHadith, Hadith, HadithCollection, HadithEdition, HadithPackage, HadithPosition, dailyIndex, hadithText, normalizeHadith, readHadiths, validateEdition } from './hadith.models';
+import { fetchRetry } from '../util/net';
 
 const CDN = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/';
 const DAILY_KEY = 'hadith-daily-online';
@@ -106,7 +107,7 @@ export class HadithLibraryService {
   private async one(edition: string, n: number): Promise<OneHadith | null> {
     for (const file of [`${n}.min.json`, `${n}.json`]) {
       try {
-        const r = await fetch(`${CDN}${edition}/${file}`, { signal: AbortSignal.timeout(10_000) });
+        const r = await fetchRetry(`${CDN}${edition}/${file}`, {}, { timeoutMs: 20_000 });
         if (r.status === 404) return null;
         if (!r.ok) continue;
         const data = (await r.json()) as OneHadith;
@@ -174,7 +175,7 @@ export class HadithLibraryService {
   }
   cancelDownload(): void { if (!this.progress()?.saving) this.controller?.abort(); }
   private async fetchEdition(edition: string, signal: AbortSignal): Promise<HadithEdition> {
-    const r = await fetch(`${CDN}${edition}.json`, { signal });
+    const r = await fetchRetry(`${CDN}${edition}.json`, {}, { signal, timeoutMs: 0 });
     if (!r.ok) throw Error(`HTTP ${r.status}`);
     const length = Number(r.headers.get('content-length'));
     const chunks: Uint8Array[] = [];

@@ -61,6 +61,15 @@
 
     <!-- The ayat: words appear as they are recited; mistakes in colour. -->
     <section class="card recital" [class.long]="long()" [class.preview]="state() === 'idle' && tasmee.prefs().hideText" lang="ar" dir="rtl" aria-live="polite">
+      @if (state() === 'idle' && tasmee.prefs().hideText) {
+        <!-- From memory, the ayat stay hidden until they are recited; a last look only when asked for. -->
+        <div class="peek-row">
+          <span>{{ 'tasmee.hiddenUntilSaid' | translate }}</span>
+          <button type="button" class="peek" [attr.aria-pressed]="peek()" (click)="peek.set(!peek())">
+            <ion-icon [name]="peek() ? 'eye-off-outline' : 'eye-outline'" aria-hidden="true" />{{ (peek() ? 'tasmee.hideAyat' : 'tasmee.showAyat') | translate }}
+          </button>
+        </div>
+      }
       @if (long() && (words()[position()] ?? words()[words().length - 1]); as cur) {
         <!-- A long range scrolls inside this card, following the word to recite: where it is, at a glance. -->
         <div class="where-now">{{ quran.ready() ? quran.sura(cur.ref.sura).name : '' }} · ﴿{{ ayahNumber(cur.ref.aya) }}﴾ / {{ ayahNumber(to()) }}</div>

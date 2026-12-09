@@ -33,7 +33,8 @@
     "off": "Desactivado",
     "mb": "MB",
     "search": "Buscar",
-    "noResults": "Sin resultados"
+    "noResults": "Sin resultados",
+    "copy": "Copiar"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Recitadores",
     "ayat": "aleyas",
     "anyOrder": "Aleyas con todas estas palabras",
-    "ayatResults": "Aleyas"
+    "ayatResults": "Aleyas",
+    "finderHint": "Una sura y aleya, o una palabra",
+    "finderTips": "Escribe el nombre de una sura y un número de aleya para ir allí, o una palabra o frase para ver todas las aleyas que la contienen.",
+    "goTo": "Ir a",
+    "suraWord": "Sura",
+    "recentSearches": "Búsquedas recientes",
+    "clearRecent": "Borrar",
+    "ayatCount": "{{count}} aleyas",
+    "similarWords": "Palabras con las mismas letras",
+    "showMore": "Mostrar más"
   },
   "qibla": {
     "title": "Alquibla",
@@ -769,7 +779,11 @@
     "translations": "Traducciones del significado",
     "translationsNote": "Una traducción reconocida por idioma, de la biblioteca de quran.com, guardada en el teléfono tras descargarla. Una traducción transmite el sentido; no es el Corán en sí.",
     "intro": "Intro",
-    "introOf": "Introducción a {{name}}"
+    "introOf": "Introducción a {{name}}",
+    "allTafsirs": "Todos los tafsires",
+    "searchTafsirs": "Buscar un tafsir o traducción",
+    "groupArabic": "Tafsires en árabe",
+    "groupOther": "Tafsires en otros idiomas"
   },
   "athan": {
     "title": "Ajustes del adhan",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Siguiente palabra",
     "forgotWholeAyah": "Aleya completa",
     "forgotWord": "Olvidada, se te mostró",
-    "wsForgot": "Lo olvidaste y se te mostró; cuenta como error"
+    "wsForgot": "Lo olvidaste y se te mostró; cuenta como error",
+    "hiddenUntilSaid": "Las aleyas siguen ocultas hasta que las recites.",
+    "showAyat": "Mostrar las aleyas",
+    "hideAyat": "Ocultar las aleyas"
   },
   "ruqyah": {
     "title": "Ruqya",

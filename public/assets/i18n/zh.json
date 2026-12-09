@@ -33,7 +33,8 @@
     "off": "关",
     "mb": "MB",
     "search": "搜索",
-    "noResults": "没有结果"
+    "noResults": "没有结果",
+    "copy": "复制"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "诵读者",
     "ayat": "节",
     "anyOrder": "包含所有这些词的经文",
-    "ayatResults": "经文"
+    "ayatResults": "经文",
+    "finderHint": "章节和经文，或一个词",
+    "finderTips": "输入章名和节号即可跳转，或输入词语或短语查看所有包含它的经文。",
+    "goTo": "前往",
+    "suraWord": "章",
+    "recentSearches": "最近搜索",
+    "clearRecent": "清除",
+    "ayatCount": "{{count}} 节经文",
+    "similarWords": "字母相同的词",
+    "showMore": "显示更多"
   },
   "qibla": {
     "title": "朝向",
@@ -769,7 +779,11 @@
     "translations": "古兰经意义译本",
     "translationsNote": "每种语言一个知名译本，来自 quran.com 库，下载后保存在手机上。译文传达的是意义，并非古兰经本身。",
     "intro": "导言",
-    "introOf": "{{name}}章导言"
+    "introOf": "{{name}}章导言",
+    "allTafsirs": "全部经注",
+    "searchTafsirs": "查找经注或译本",
+    "groupArabic": "阿拉伯语经注",
+    "groupOther": "其他语言的经注"
   },
   "athan": {
     "title": "宣礼设置",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "下一个词",
     "forgotWholeAyah": "整节经文",
     "forgotWord": "已忘记，已为你显示",
-    "wsForgot": "你忘记了这里，已为你显示；计为一处错误"
+    "wsForgot": "你忘记了这里，已为你显示；计为一处错误",
+    "hiddenUntilSaid": "经文在你诵读之前保持隐藏。",
+    "showAyat": "显示经文",
+    "hideAyat": "隐藏经文"
   },
   "ruqyah": {
     "title": "合法的鲁格耶（诵经祈护）",

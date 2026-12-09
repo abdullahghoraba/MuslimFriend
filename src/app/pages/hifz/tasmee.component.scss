@@ -190,6 +190,9 @@ ion-progress-bar.top { position: sticky; top: 0; z-index: 2; border-radius: 4px;
 
 /* Before starting, in memorisation mode: the ayat shown softly, to look at once more (they hide on start). */
 .recital.preview .w { opacity: 0.75; }
+.peek-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-family: system-ui, sans-serif; font-size: 0.82rem; color: var(--app-muted); line-height: 1.5; }
+.peek { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--app-border); background: var(--app-surface); color: var(--ion-color-primary); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.peek ion-icon { font-size: 1rem; }
 .recital .w.wrong, .recital .w.skipped, .recital .w.tajweed { cursor: pointer; }
 
 /* The sheet of a tapped word, over the ayat. */

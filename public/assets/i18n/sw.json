@@ -33,7 +33,8 @@
     "off": "Imezimwa",
     "mb": "MB",
     "search": "Tafuta",
-    "noResults": "Hakuna matokeo"
+    "noResults": "Hakuna matokeo",
+    "copy": "Nakili"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Wasomaji",
     "ayat": "aya",
     "anyOrder": "Aya zenye maneno haya yote",
-    "ayatResults": "Aya"
+    "ayatResults": "Aya",
+    "finderHint": "Sura na aya, au neno",
+    "finderTips": "Andika jina la sura na namba ya aya kwenda huko, au neno au kifungu kuona aya zote zenye hicho.",
+    "goTo": "Nenda",
+    "suraWord": "Sura",
+    "recentSearches": "Utafutaji wa karibuni",
+    "clearRecent": "Futa",
+    "ayatCount": "Aya {{count}}",
+    "similarWords": "Maneno yenye herufi zilezile",
+    "showMore": "Onyesha zaidi"
   },
   "qibla": {
     "title": "Kibla",
@@ -769,7 +779,11 @@
     "translations": "Tafsiri za maana za Kurani",
     "translationsNote": "Tafsiri moja inayojulikana kwa kila lugha kutoka maktaba ya quran.com, huhifadhiwa kwenye simu baada ya kupakuliwa. Tafsiri huwasilisha maana; si Kurani yenyewe.",
     "intro": "Utangulizi",
-    "introOf": "Utangulizi wa sura {{name}}"
+    "introOf": "Utangulizi wa sura {{name}}",
+    "allTafsirs": "Tafsiri zote",
+    "searchTafsirs": "Tafuta tafsiri au tarjama",
+    "groupArabic": "Tafsiri za Kiarabu",
+    "groupOther": "Tafsiri za lugha nyingine"
   },
   "athan": {
     "title": "Mipangilio ya adhana",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Neno linalofuata",
     "forgotWholeAyah": "Aya nzima",
     "forgotWord": "Ulisahau, ukaonyeshwa",
-    "wsForgot": "Ulisahau hapa na ukaonyeshwa; inahesabiwa kama kosa"
+    "wsForgot": "Ulisahau hapa na ukaonyeshwa; inahesabiwa kama kosa",
+    "hiddenUntilSaid": "Aya zinabaki zimefichwa hadi uzisome.",
+    "showAyat": "Onyesha aya",
+    "hideAyat": "Ficha aya"
   },
   "ruqyah": {
     "title": "Ruqya ya kisheria",

@@ -33,7 +33,8 @@
     "off": "Kapalı",
     "mb": "MB",
     "search": "Ara",
-    "noResults": "Sonuç yok"
+    "noResults": "Sonuç yok",
+    "copy": "Kopyala"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Kâriler",
     "ayat": "ayet",
     "anyOrder": "Bu kelimelerin hepsini içeren ayetler",
-    "ayatResults": "Ayetler"
+    "ayatResults": "Ayetler",
+    "finderHint": "Sure ve ayet ya da bir kelime",
+    "finderTips": "Oraya gitmek için sure adı ve ayet numarası, geçtiği tüm ayetleri görmek için bir kelime ya da ifade yazın.",
+    "goTo": "Git",
+    "suraWord": "Sure",
+    "recentSearches": "Son aramalar",
+    "clearRecent": "Temizle",
+    "ayatCount": "{{count}} ayet",
+    "similarWords": "Aynı harflerden kelimeler",
+    "showMore": "Daha fazla göster"
   },
   "qibla": {
     "title": "Kıble",
@@ -769,7 +779,11 @@
     "translations": "Kuran mealleri",
     "translationsNote": "quran.com kütüphanesinden her dil için tanınmış bir meal; indirildikten sonra telefonda saklanır. Meal anlamı aktarır, Kuran'ın kendisi değildir.",
     "intro": "Giriş",
-    "introOf": "{{name}} suresine giriş"
+    "introOf": "{{name}} suresine giriş",
+    "allTafsirs": "Tüm tefsirler",
+    "searchTafsirs": "Tefsir veya meal ara",
+    "groupArabic": "Arapça tefsirler",
+    "groupOther": "Diğer dillerde tefsirler"
   },
   "athan": {
     "title": "Ezan ayarları",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Sonraki kelime",
     "forgotWholeAyah": "Ayetin tamamı",
     "forgotWord": "Unutuldu, sana gösterildi",
-    "wsForgot": "Burayı unuttun ve sana gösterildi; hata sayılır"
+    "wsForgot": "Burayı unuttun ve sana gösterildi; hata sayılır",
+    "hiddenUntilSaid": "Ayetler siz okuyana kadar gizli kalır.",
+    "showAyat": "Ayetleri göster",
+    "hideAyat": "Ayetleri gizle"
   },
   "ruqyah": {
     "title": "Rukye",

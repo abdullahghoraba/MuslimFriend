@@ -1,0 +1,89 @@
+<div class="bar">
+  <ion-searchbar [debounce]="250" [value]="query()" (ionInput)="setQuery($event.detail.value ?? '')" (keydown.enter)="submit()"
+                 [placeholder]="'quran.finderHint' | translate" [attr.aria-label]="'quran.search' | translate" inputmode="search" />
+</div>
+
+@if (!quran.ready()) {
+  <div class="empty"><ion-spinner [attr.aria-label]="'quran.loading' | translate" /></div>
+} @else if (!query().trim()) {
+  @if (recent().length) {
+    <div class="head"><h2>{{ 'quran.recentSearches' | translate }}</h2><button type="button" class="link" (click)="clearRecent()">{{ 'quran.clearRecent' | translate }}</button></div>
+    <ul class="recent">
+      @for (q of recent(); track q) {
+        <li><button type="button" (click)="useRecent(q)"><ion-icon name="time-outline" aria-hidden="true" /><span dir="auto">{{ q }}</span></button></li>
+      }
+    </ul>
+  }
+  <div class="tips">
+    <p>{{ 'quran.finderTips' | translate }}</p>
+    <div class="chips">
+      @for (q of ['البقرة 255', 'يس', 'الصبر', 'إن الله مع الصابرين', '2:255', 'صفحة 50']; track q) {
+        <button type="button" class="chip" (click)="useRecent(q)" dir="auto">{{ q }}</button>
+      }
+    </div>
+  </div>
+} @else {
+  @if (target(); as t) {
+    <button type="button" class="jump" (click)="go(t)">
+      <ion-icon name="navigate-outline" aria-hidden="true" />
+      <span class="jump-body">
+        <small>{{ 'quran.goTo' | translate }}</small>
+        @switch (t.kind) {
+          @case ('ayah') { <strong>{{ suraName(t.sura) }} · {{ 'quran.ayah' | translate }} {{ digits(t.aya) }}</strong> }
+          @case ('sura') { <strong>{{ 'quran.suraWord' | translate }} {{ suraName(t.sura) }}</strong> }
+          @case ('page') { <strong>{{ 'quran.page' | translate }} {{ digits(t.page) }}</strong> }
+          @case ('juz') { <strong>{{ 'quran.juzItem' | translate }} {{ digits(t.juz) }}</strong> }
+        }
+      </span>
+      <ion-icon class="chev" name="chevron-forward" aria-hidden="true" />
+    </button>
+  }
+  @if (number(); as n) {
+    <button type="button" class="jump" (click)="pickPage(n)">
+      <ion-icon name="document-outline" aria-hidden="true" />
+      <span class="jump-body"><small>{{ 'quran.goTo' | translate }}</small><strong>{{ 'quran.page' | translate }} {{ digits(n) }}</strong></span>
+      <ion-icon class="chev" name="chevron-forward" aria-hidden="true" />
+    </button>
+  }
+  @if (suraHits().length && !(target()?.kind === 'sura' && suraHits().length === 1)) {
+    <div class="suras" role="list">
+      @for (s of suraHits(); track s.index) {
+        <button type="button" role="listitem" class="sura" (click)="pickAyah({ sura: s.index, aya: 1 })">
+          <span class="num">{{ digits(s.index) }}</span><span lang="ar">{{ s.name }}</span>
+        </button>
+      }
+    </div>
+  }
+  @if (reciters().length) {
+    <h2 class="section">{{ 'quran.reciters' | translate }}</h2>
+    @for (r of reciters(); track r.id) {
+      <button type="button" class="row" (click)="pickReciter(r)">
+        <ion-icon name="headset-outline" aria-hidden="true" />
+        <span class="row-body"><strong>{{ catalog.reciterName(r) }}</strong><small>{{ catalog.moshafName(r.moshaf[0]) }}</small></span>
+      </button>
+    }
+  }
+  @if (searching()) {
+    <div class="head" role="status">
+      <h2>{{ 'quran.ayatResults' | translate }}</h2>
+      <span class="count">{{ 'quran.ayatCount' | translate: { count: digits(total()) } }}</span>
+    </div>
+    <ol class="hits">
+      @for (hit of hits(); track hit.index) {
+        @if (hit.similar) { <li class="divider">{{ 'quran.similarWords' | translate }}</li> }
+        <li>
+          <button type="button" class="hit" (click)="pickAyah(hit)">
+            <span class="where"><span class="badge">{{ digits(hit.aya) }}</span><span lang="ar">{{ quran.sura(hit.sura).name }}</span><span class="dot">·</span>{{ 'quran.page' | translate }} {{ digits(hit.page) }}</span>
+            <span class="verse" lang="ar" dir="rtl">@for (part of hit.parts; track $index) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {<span>{{ part.text }}</span>}}</span>
+          </button>
+        </li>
+      }
+    </ol>
+    @if (more()) {
+      <button type="button" class="show-more" (click)="shown.set(shown() + 40)">{{ 'quran.showMore' | translate }}</button>
+    }
+    @if (!total()) { <p class="empty">{{ 'quran.noResults' | translate }}</p> }
+  } @else if (!target() && !number() && !suraHits().length && !reciters().length) {
+    <p class="empty">{{ 'quran.noResults' | translate }}</p>
+  }
+}

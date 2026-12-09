@@ -33,7 +33,8 @@
     "off": "Off",
     "mb": "MB",
     "search": "Search",
-    "noResults": "No results"
+    "noResults": "No results",
+    "copy": "Copy"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Reciters",
     "ayat": "ayat",
     "anyOrder": "Ayat with all these words",
-    "ayatResults": "Ayat"
+    "ayatResults": "Ayat",
+    "finderHint": "A sura and ayah, or a word",
+    "finderTips": "Type a sura name and an ayah number to go there, or a word or phrase to see every ayah with it.",
+    "goTo": "Go to",
+    "suraWord": "Surah",
+    "recentSearches": "Recent searches",
+    "clearRecent": "Clear",
+    "ayatCount": "{{count}} ayat",
+    "similarWords": "Words with the same letters",
+    "showMore": "Show more"
   },
   "qibla": {
     "title": "Qibla",
@@ -769,7 +779,11 @@
     "translations": "Translations of the meanings",
     "translationsNote": "One well-known translation per language from the quran.com library, kept on the phone once downloaded. A translation conveys the meaning; it is not the Quran itself.",
     "intro": "Intro",
-    "introOf": "Introduction to {{name}}"
+    "introOf": "Introduction to {{name}}",
+    "allTafsirs": "All tafsirs",
+    "searchTafsirs": "Find a tafsir or translation",
+    "groupArabic": "Tafsirs in Arabic",
+    "groupOther": "Tafsirs in other languages"
   },
   "athan": {
     "title": "Athan settings",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Next word",
     "forgotWholeAyah": "Whole ayah",
     "forgotWord": "Forgotten, shown to you",
-    "wsForgot": "You forgot this and it was shown to you; it counts as a mistake"
+    "wsForgot": "You forgot this and it was shown to you; it counts as a mistake",
+    "hiddenUntilSaid": "The ayat stay hidden until you recite them.",
+    "showAyat": "Show the ayat",
+    "hideAyat": "Hide the ayat"
   },
   "ruqyah": {
     "title": "Ruqyah",

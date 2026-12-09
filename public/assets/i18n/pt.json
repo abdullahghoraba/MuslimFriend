@@ -33,7 +33,8 @@
     "off": "Desligado",
     "mb": "MB",
     "search": "Pesquisar",
-    "noResults": "Nenhum resultado"
+    "noResults": "Nenhum resultado",
+    "copy": "Copiar"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Recitadores",
     "ayat": "versículos",
     "anyOrder": "Versículos com todas estas palavras",
-    "ayatResults": "Versículos"
+    "ayatResults": "Versículos",
+    "finderHint": "Uma surata e versículo, ou uma palavra",
+    "finderTips": "Digite o nome de uma surata e o número do versículo para ir até lá, ou uma palavra ou frase para ver todos os versículos com ela.",
+    "goTo": "Ir para",
+    "suraWord": "Surata",
+    "recentSearches": "Pesquisas recentes",
+    "clearRecent": "Limpar",
+    "ayatCount": "{{count}} versículos",
+    "similarWords": "Palavras com as mesmas letras",
+    "showMore": "Mostrar mais"
   },
   "qibla": {
     "title": "Qibla",
@@ -769,7 +779,11 @@
     "translations": "Traduções do significado",
     "translationsNote": "Uma tradução conhecida por idioma, da biblioteca do quran.com, guardada no celular após o download. Uma tradução transmite o sentido; não é o próprio Alcorão.",
     "intro": "Intro",
-    "introOf": "Introdução a {{name}}"
+    "introOf": "Introdução a {{name}}",
+    "allTafsirs": "Todos os tafsires",
+    "searchTafsirs": "Buscar um tafsir ou tradução",
+    "groupArabic": "Tafsires em árabe",
+    "groupOther": "Tafsires em outros idiomas"
   },
   "athan": {
     "title": "Ajustes do adhan",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Próxima palavra",
     "forgotWholeAyah": "Versículo inteiro",
     "forgotWord": "Esquecida, foi-lhe mostrada",
-    "wsForgot": "Você esqueceu isto e foi-lhe mostrado; conta como erro"
+    "wsForgot": "Você esqueceu isto e foi-lhe mostrado; conta como erro",
+    "hiddenUntilSaid": "Os versículos ficam ocultos até você recitá-los.",
+    "showAyat": "Mostrar os versículos",
+    "hideAyat": "Ocultar os versículos"
   },
   "ruqyah": {
     "title": "Ruqya",

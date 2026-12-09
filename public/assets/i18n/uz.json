@@ -33,7 +33,8 @@
     "off": "O'chiq",
     "mb": "MB",
     "search": "Qidirish",
-    "noResults": "Natija yoʻq"
+    "noResults": "Natija yoʻq",
+    "copy": "Nusxa olish"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Qorilar",
     "ayat": "oyat",
     "anyOrder": "Bu so'zlarning hammasi bor oyatlar",
-    "ayatResults": "Oyatlar"
+    "ayatResults": "Oyatlar",
+    "finderHint": "Sura va oyat yoki soʻz",
+    "finderTips": "Oʻsha joyga oʻtish uchun sura nomi va oyat raqamini yozing yoki u qatnashgan barcha oyatlarni koʻrish uchun soʻz yoki iborani yozing.",
+    "goTo": "Oʻtish",
+    "suraWord": "Sura",
+    "recentSearches": "Soʻnggi qidiruvlar",
+    "clearRecent": "Tozalash",
+    "ayatCount": "{{count}} ta oyat",
+    "similarWords": "Harflari bir xil soʻzlar",
+    "showMore": "Yana koʻrsatish"
   },
   "qibla": {
     "title": "Qibla",
@@ -769,7 +779,11 @@
     "translations": "Qur'on ma'nolari tarjimalari",
     "translationsNote": "quran.com kutubxonasidan har bir til uchun bitta mashhur tarjima, yuklab olingach telefonda saqlanadi. Tarjima ma'noni yetkazadi; u Qur'onning o'zi emas.",
     "intro": "Muqaddima",
-    "introOf": "{{name}} surasi muqaddimasi"
+    "introOf": "{{name}} surasi muqaddimasi",
+    "allTafsirs": "Barcha tafsirlar",
+    "searchTafsirs": "Tafsir yoki tarjima qidirish",
+    "groupArabic": "Arabcha tafsirlar",
+    "groupOther": "Boshqa tillardagi tafsirlar"
   },
   "athan": {
     "title": "Azon sozlamalari",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Keyingi so‘z",
     "forgotWholeAyah": "Butun oyat",
     "forgotWord": "Unutilgan, sizga ko‘rsatildi",
-    "wsForgot": "Buni unutdingiz va sizga ko‘rsatildi; xato hisoblanadi"
+    "wsForgot": "Buni unutdingiz va sizga ko‘rsatildi; xato hisoblanadi",
+    "hiddenUntilSaid": "Oyatlar siz oʻqiguningizcha yashirin turadi.",
+    "showAyat": "Oyatlarni koʻrsatish",
+    "hideAyat": "Oyatlarni yashirish"
   },
   "ruqyah": {
     "title": "Shar'iy ruqya",

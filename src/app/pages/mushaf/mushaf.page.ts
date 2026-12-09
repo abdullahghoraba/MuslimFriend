@@ -36,7 +36,9 @@ import { RECITERS, RecitationService, RepeatMode } from '../../core/quran/recita
 import { HapticsService } from '../../core/services/haptics.service';
 import { SettingsService } from '../../core/services/settings.service';
 import { ShareService } from '../../core/services/share.service';
-import { TafsirSheetComponent } from './tafsir-sheet.component';
+import { openTafsirSheet } from './tafsir-sheet.component';
+import { SearchSheetComponent } from './search-sheet.component';
+import { FinderPick } from '../quran-search/quran-finder.component';
 import { SuraIntroSheetComponent } from './sura-intro-sheet.component';
 import { isRtl } from '../../core/models';
 import { ReadingScreenService } from '../../core/services/reading-screen.service';
@@ -962,15 +964,7 @@ export class MushafPage {
   async openTafsir(): Promise<void> {
     const ref = this.selected();
     if (!ref) return;
-    const modal = await this.modals.create({
-      component: TafsirSheetComponent,
-      componentProps: { ayahRef: ref },
-      // Up to 1: Ionic does not resize sheet content, so a lower top breakpoint leaves the prev / next ayah arrows
-      // at the end of a long tafsir below the screen edge, under the phone's navigation buttons.
-      breakpoints: [0, 0.5, 1],
-      initialBreakpoint: 0.5,
-    });
-    await modal.present();
+    await openTafsirSheet(this.modals, ref);
   }
 
   /** The words of the selected ayah with their meanings. */
@@ -1208,32 +1202,21 @@ export class MushafPage {
     return `${body}\n[${s.name}: ${where}]`;
   }
 
+  /** The search button: the Quran search (a sura and ayah, a page, or words) over the page; the result opens here. */
   async goToPrompt(): Promise<void> {
-    const alert = await this.alerts.create({
-      header: this.translate.instant('mushaf.goTo'),
-      inputs: [{ name: 'q', type: 'text', placeholder: this.translate.instant('mushaf.goToHint') }],
-      buttons: [
-        { text: this.translate.instant('common.cancel'), role: 'cancel' },
-        {
-          text: this.translate.instant('common.done'),
-          handler: (d: { q?: string }) => {
-            const q = (d.q ?? '').trim().replace(/[٠-٩]/g, (c) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(c)));
-            const m = q.match(/^(\d{1,3})\s*[:：]\s*(\d{1,3})$/);
-            if (m) {
-              const sura = Math.min(114, Math.max(1, +m[1]));
-              const aya = Math.min(this.quran.sura(sura).ayas, Math.max(1, +m[2]));
-              const ref = { sura, aya };
-              this.goTo(this.pageOfRef(ref), 'none');
-              this.flashAyah(ref);
-              setTimeout(() => this.scrollToAyah(ref), 200);
-            } else if (/^\d+$/.test(q)) {
-              this.goTo(+q, 'none');
-            }
-          },
-        },
-      ],
-    });
-    await alert.present();
+    const modal = await this.modals.create({ component: SearchSheetComponent });
+    await modal.present();
+    const { data, role } = await modal.onWillDismiss<FinderPick>();
+    if (role !== 'pick' || !data) return;
+    if (data.kind === 'page') {
+      // A Madinah page number: in the Shamarly mushaf, its page holding that page's first ayah.
+      this.goTo(this.shamarly() ? this.pageOfRef(this.quran.pageAyahs(data.page)[0] ?? { sura: 1, aya: 1 }) : data.page, 'none');
+    } else if (data.kind === 'ayah') {
+      const ref = data.ref;
+      this.goTo(this.pageOfRef(ref), 'none');
+      this.flashAyah(ref);
+      setTimeout(() => this.scrollToAyah(ref), 250);
+    }
   }
 
   // ---- view settings ---------------------------------------------------------------------

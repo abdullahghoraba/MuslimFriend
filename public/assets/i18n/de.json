@@ -33,7 +33,8 @@
     "off": "Aus",
     "mb": "MB",
     "search": "Suchen",
-    "noResults": "Keine Ergebnisse"
+    "noResults": "Keine Ergebnisse",
+    "copy": "Kopieren"
   },
   "home": {
     "title": "Al-Uns Billah",
@@ -661,7 +662,16 @@
     "reciters": "Rezitatoren",
     "ayat": "Verse",
     "anyOrder": "Verse mit all diesen Wörtern",
-    "ayatResults": "Verse"
+    "ayatResults": "Verse",
+    "finderHint": "Eine Sure und ein Vers oder ein Wort",
+    "finderTips": "Gib einen Surennamen und eine Versnummer ein, um dorthin zu gehen, oder ein Wort oder eine Wendung, um alle Verse damit zu sehen.",
+    "goTo": "Gehe zu",
+    "suraWord": "Sure",
+    "recentSearches": "Letzte Suchen",
+    "clearRecent": "Löschen",
+    "ayatCount": "{{count}} Verse",
+    "similarWords": "Wörter mit denselben Buchstaben",
+    "showMore": "Mehr anzeigen"
   },
   "qibla": {
     "title": "Qibla",
@@ -769,7 +779,11 @@
     "translations": "Übersetzungen der Bedeutungen",
     "translationsNote": "Eine bekannte Übersetzung je Sprache aus der Bibliothek von quran.com, nach dem Herunterladen auf dem Telefon gespeichert. Eine Übersetzung gibt die Bedeutung wieder; sie ist nicht der Koran selbst.",
     "intro": "Einführung",
-    "introOf": "Einführung in {{name}}"
+    "introOf": "Einführung in {{name}}",
+    "allTafsirs": "Alle Tafsire",
+    "searchTafsirs": "Tafsir oder Übersetzung suchen",
+    "groupArabic": "Tafsire auf Arabisch",
+    "groupOther": "Tafsire in anderen Sprachen"
   },
   "athan": {
     "title": "Adhan-Einstellungen",
@@ -1580,7 +1594,10 @@
     "forgotNextWord": "Nächstes Wort",
     "forgotWholeAyah": "Ganze Aya",
     "forgotWord": "Vergessen, dir gezeigt",
-    "wsForgot": "Du hast das vergessen und es wurde dir gezeigt; es zählt als Fehler"
+    "wsForgot": "Du hast das vergessen und es wurde dir gezeigt; es zählt als Fehler",
+    "hiddenUntilSaid": "Die Verse bleiben verborgen, bis du sie rezitierst.",
+    "showAyat": "Verse zeigen",
+    "hideAyat": "Verse verbergen"
   },
   "ruqyah": {
     "title": "Ruqya",
