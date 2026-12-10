@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Preferences } from '@capacitor/preferences';
@@ -8,13 +8,16 @@ import { QuranService } from '../quran/quran.service';
 import { NativeAudio, QuranAudioItem, QuranAudioState } from '../../native/quran-audio';
 import { retry } from '../util/net';
 import { downloadFile } from '../util/files';
+import { RepeatMode, Track, shuffled, suraOfTrack, trackKey } from './track';
 
 /** A sura file's attempts, and the wait before the second (doubled after); an object so tests can shorten the wait. */
 export const DOWNLOAD_RETRY = { tries: 3, waitMs: 1500 };
 
 export type NowPlaying =
   | { kind: 'sura'; reciter: FullReciter; moshaf: Moshaf; sura: number }
-  | { kind: 'radio'; radio: Radio };
+  | { kind: 'radio'; radio: Radio }
+  /** A list of tracks (an artist's ibtihalat, a playlist, liked tracks...) in play order; [original] is the order before shuffling. */
+  | { kind: 'tracks'; tracks: Track[]; index: number; original: Track[]; from?: string };
 
 /** How a whole-recording download ended: null when every sura was tried. */
 export interface DownloadAllResult {
@@ -29,6 +32,10 @@ interface Favorites {
 }
 
 const FAV_KEY = 'listenFavorites';
+const SAVED_KEY = 'libraryDownloads';
+const TRACK_DIR = 'library';
+const trackPath = (id: string) => `${TRACK_DIR}/${trackKey(id)}.mp3`;
+export const SPEEDS = [0.75, 1, 1.25, 1.5];
 const LAST_KEY = 'listenLast';
 const suraFile = (sura: number) => `${String(sura).padStart(3, '0')}.mp3`;
 const folder = (m: Moshaf) => `listen/${m.id}`;
@@ -55,7 +62,11 @@ export class AudioPlayerService {
   readonly error = signal(false);
   readonly position = signal(0);
   readonly duration = signal(0);
-  readonly repeatSura = signal(false);
+  /** Off, the whole list (or recording) again, or the same track again. */
+  readonly repeat = signal<RepeatMode>('off');
+  /** Lists of tracks play in random order. */
+  readonly shuffle = signal(false);
+  readonly speed = signal(1);
   /** When the sleep timer stops playback (epoch ms), or null. */
   readonly sleepAt = signal<number | null>(null);
   readonly favorites = signal<Favorites>({ reciters: [], radios: [] });
@@ -67,6 +78,33 @@ export class AudioPlayerService {
   readonly queue = signal<{ moshaf: number; done: number; total: number; failed: number } | null>(null);
   private stopQueue = false;
   readonly canDownload = Capacitor.isNativePlatform();
+  /** Tracks (not suras) saved on the phone, by id: kept whole so the Downloads list shows them offline. */
+  readonly savedTracks = signal<Record<string, Track>>({});
+  /** Track download in progress. */
+  readonly trackDownload = signal<{ id: string; progress: number } | null>(null);
+  /** Several tracks downloading one after another ("download all" of an artist or playlist). */
+  readonly trackQueue = signal<{ key: string; done: number; total: number; failed: number } | null>(null);
+  private stopTrackQueue = false;
+  /** The native queue last sent, so a tap in the queue or a shuffle can resend it. */
+  private nativeItems: QuranAudioItem[] = [];
+
+  /** What plays now, as a track (the radio too), for the mini player, the full player and «recently played». */
+  readonly current = computed<Track | null>(() => {
+    const now = this.now();
+    if (!now) return null;
+    if (now.kind === 'tracks') return now.tracks[now.index] ?? null;
+    if (now.kind === 'radio') return this.radioTrack(now.radio);
+    return this.suraTrack(now.reciter, now.moshaf, now.sura);
+  });
+
+  /** The queue the full player shows, and where in it playback is. */
+  readonly upNext = computed<{ tracks: Track[]; index: number }>(() => {
+    const now = this.now();
+    if (!now || now.kind === 'radio') return { tracks: [], index: -1 };
+    if (now.kind === 'tracks') return { tracks: now.tracks, index: now.index };
+    const suras = this.catalog.suras(now.moshaf);
+    return { tracks: suras.map((s) => this.suraTrack(now.reciter, now.moshaf, s)), index: suras.indexOf(now.sura) };
+  });
   private loaded = false;
   private readonly native = inject(NativeAudio).enabled;
   private readonly nativePlayer = inject(NativeAudio).player;
@@ -82,6 +120,12 @@ export class AudioPlayerService {
     this.loaded = true;
     if (this.canDownload) {
       for (const id of REMOVED_MOSHAF) void Filesystem.rmdir({ path: `listen/${id}`, directory: Directory.Data, recursive: true }).catch(() => {});
+    }
+    try {
+      const { value } = await Preferences.get({ key: SAVED_KEY });
+      if (value) this.savedTracks.set(JSON.parse(value));
+    } catch {
+      /* none yet */
     }
     try {
       const { value } = await Preferences.get({ key: FAV_KEY });
@@ -120,6 +164,86 @@ export class AudioPlayerService {
     } else {
       await this.start(radio.url);
     }
+  }
+
+  /**
+   * Plays [tracks] from [index] on: the next one follows on its own. With shuffle on, the rest play in random order
+   * ([shuffle] true turns it on and starts from a random track).
+   */
+  async playTracks(tracks: Track[], index = 0, options: { shuffle?: boolean; from?: string } = {}): Promise<void> {
+    if (!tracks.length) return;
+    if (options.shuffle) this.shuffle.set(true);
+    const start = options.shuffle ? Math.floor(Math.random() * tracks.length) : Math.min(Math.max(0, index), tracks.length - 1);
+    const order = this.shuffle() ? shuffled(tracks, start) : tracks;
+    const at = this.shuffle() ? 0 : start;
+    this.now.set({ kind: 'tracks', tracks: order, index: at, original: tracks, from: options.from });
+    if (this.native) {
+      await this.startNative(await this.trackItems(order), at, false);
+    } else {
+      await this.start(await this.trackSource(order[at]));
+    }
+  }
+
+  /** Jumps to the [index]th item of the queue the full player shows. */
+  async playAt(index: number): Promise<void> {
+    const now = this.now();
+    if (!now || now.kind === 'radio') return;
+    if (now.kind === 'sura') {
+      const sura = this.catalog.suras(now.moshaf)[index];
+      if (sura) await this.playSura(now.reciter, now.moshaf, sura);
+      return;
+    }
+    if (!now.tracks[index]) return;
+    this.now.set({ ...now, index });
+    if (this.native) await this.startNative(this.nativeItems.length === now.tracks.length ? this.nativeItems : await this.trackItems(now.tracks), index, false);
+    else await this.start(await this.trackSource(now.tracks[index]));
+  }
+
+  /** Shuffle on or off: the tracks after the current one are reordered (or put back in order); playback goes on. */
+  async toggleShuffle(): Promise<void> {
+    const on = !this.shuffle();
+    this.shuffle.set(on);
+    const now = this.now();
+    if (now?.kind !== 'tracks') return;
+    const current = now.tracks[now.index];
+    const tracks = on ? shuffled(now.original, now.original.indexOf(current)) : now.original;
+    const index = Math.max(0, tracks.indexOf(current));
+    this.now.set({ ...now, tracks, index });
+    if (this.native) {
+      const position = this.position();
+      await this.startNative(await this.trackItems(tracks), index, false, position);
+    }
+  }
+
+  /** Puts [track] right after the current one ([next]) or at the end of the list; plays it if nothing is playing. */
+  async enqueue(track: Track, next: boolean): Promise<void> {
+    const now = this.now();
+    if (now?.kind !== 'tracks') {
+      await this.playTracks([track]);
+      return;
+    }
+    const at = next ? now.index + 1 : now.tracks.length;
+    const tracks = [...now.tracks.slice(0, at), track, ...now.tracks.slice(at)];
+    const original = [...now.original, track];
+    this.now.set({ ...now, tracks, original });
+    if (this.native) await this.startNative(await this.trackItems(tracks), now.index, false, this.position());
+  }
+
+  /** Off → the whole list → the same track → off. */
+  cycleRepeat(): void {
+    this.setRepeat(({ off: 'all', all: 'one', one: 'off' } as const)[this.repeat()]);
+  }
+
+  setRepeat(mode: RepeatMode): void {
+    this.repeat.set(mode);
+    const now = this.now();
+    if (this.native && now && now.kind !== 'radio') void this.nativePlayer.setRepeat({ repeat: mode });
+  }
+
+  setSpeed(speed: number): void {
+    this.speed.set(speed);
+    if (this.native) void this.nativePlayer.setSpeed({ speed });
+    else if (this.audio) this.audio.playbackRate = speed;
   }
 
   toggle(): void {
@@ -167,9 +291,22 @@ export class AudioPlayerService {
     this.sleepAt.set(null);
   }
 
-  /** Next (+1) or previous (-1) sura of the same recording. */
+  /** Next (+1) or previous (-1) sura of the same recording, or track of the list. */
   step(delta: 1 | -1): void {
     const now = this.now();
+    if (now?.kind === 'tracks') {
+      const i = this.stepIndex(now.index, now.tracks.length, delta);
+      if (i < 0) return;
+      if (this.native) {
+        this.now.set({ ...now, index: i });
+        this.pendingGroup = this.nativeItems[i]?.group;
+        // At the end of the list with «repeat all», the native queue wraps around by itself.
+        void (delta > 0 ? this.nativePlayer.next() : this.nativePlayer.previous());
+      } else {
+        void this.playAt(i);
+      }
+      return;
+    }
     if (now?.kind !== 'sura') return;
     const list = this.catalog.suras(now.moshaf);
     const i = list.indexOf(now.sura) + delta;
@@ -187,21 +324,24 @@ export class AudioPlayerService {
 
   hasStep(delta: 1 | -1): boolean {
     const now = this.now();
+    if (now?.kind === 'tracks') return this.stepIndex(now.index, now.tracks.length, delta) >= 0;
     if (now?.kind !== 'sura') return false;
     const list = this.catalog.suras(now.moshaf);
     const i = list.indexOf(now.sura) + delta;
     return i >= 0 && i < list.length;
   }
 
+  /** The index [delta] away in a list of [length], wrapping around with «repeat all»; -1 when there is none. */
+  private stepIndex(index: number, length: number, delta: 1 | -1): number {
+    const i = index + delta;
+    if (i >= 0 && i < length) return i;
+    return this.repeat() === 'all' && length > 1 ? (i + length) % length : -1;
+  }
+
   seek(seconds: number): void {
     if (!Number.isFinite(seconds)) return;
     if (this.native) void this.nativePlayer.seek({ position: seconds });
     else if (this.audio) this.audio.currentTime = seconds;
-  }
-
-  setRepeatSura(on: boolean): void {
-    this.repeatSura.set(on);
-    if (this.native && this.now()?.kind === 'sura') void this.nativePlayer.setRepeat({ repeat: on ? 'one' : 'off' });
   }
 
   /** Stops playback after [minutes] (0 cancels). */
@@ -339,7 +479,165 @@ export class AudioPlayerService {
     await this.refreshDownloaded(m);
   }
 
+  // ---- Track downloads (ibtihalat, anasheed, playlist items) -------------------------------------
+
+  /** Whether [t] plays from the phone: a saved track, or a downloaded sura. */
+  isSaved(t: Track): boolean {
+    const sura = suraOfTrack(t.id);
+    if (sura) return this.downloaded()[sura.moshaf]?.includes(sura.sura) ?? false;
+    return !!this.savedTracks()[t.id];
+  }
+
+  /** The download's progress (0..1) while [t] downloads, else null. */
+  progressOf(t: Track): number | null {
+    const d = this.trackDownload();
+    if (d?.id === t.id) return d.progress;
+    const sura = suraOfTrack(t.id);
+    const s = this.download();
+    return sura && s && s.moshaf === sura.moshaf && s.sura === sura.sura ? s.progress : null;
+  }
+
+  /** Reads which suras of the recordings in [tracks] are on the phone, for their download marks. */
+  async refreshSaved(tracks: Track[]): Promise<void> {
+    const ids = new Set(tracks.map((t) => suraOfTrack(t.id)?.moshaf).filter((m): m is number => !!m));
+    if (!ids.size) return;
+    await this.catalog.load().catch(() => {});
+    for (const id of ids) {
+      const m = this.findMoshaf(id);
+      if (m) await this.refreshDownloaded(m);
+    }
+  }
+
+  /** Saves [t] on the phone (a sura goes with its recording's downloads); waits for a download already running. */
+  async downloadTrack(t: Track): Promise<boolean> {
+    if (!this.canDownload || t.live) return false;
+    const sura = suraOfTrack(t.id);
+    if (sura) {
+      await this.catalog.load().catch(() => {});
+      const m = this.findMoshaf(sura.moshaf);
+      return m ? this.downloadSura(m, sura.sura) : false;
+    }
+    const run = this.single.then(() => (this.isSaved(t) ? true : this.fetchTrack(t)));
+    this.single = run.catch(() => undefined);
+    return run;
+  }
+
+  /** Downloads the tracks not on the phone yet one after another; stops on cancel or after 3 failures in a row. */
+  async downloadTracks(key: string, tracks: Track[]): Promise<DownloadAllResult> {
+    if (!this.canDownload || this.trackQueue() || this.queue()) return { downloaded: 0, failed: 0, stopped: 'busy' };
+    await this.refreshSaved(tracks);
+    const todo = tracks.filter((t) => !t.live && !this.isSaved(t));
+    this.stopTrackQueue = false;
+    let downloaded = 0, failed = 0, inARow = 0;
+    this.trackQueue.set({ key, done: 0, total: todo.length, failed: 0 });
+    try {
+      for (const [i, t] of todo.entries()) {
+        if (this.stopTrackQueue) return { downloaded, failed, stopped: 'cancelled' };
+        if (await this.downloadTrack(t)) {
+          downloaded++;
+          inARow = 0;
+        } else {
+          failed++;
+          if (++inARow >= 3) return { downloaded, failed, stopped: 'failing' };
+        }
+        this.trackQueue.set({ key, done: i + 1, total: todo.length, failed });
+      }
+      return { downloaded, failed, stopped: null };
+    } finally {
+      this.trackQueue.set(null);
+    }
+  }
+
+  cancelTrackDownloads(): void {
+    this.stopTrackQueue = true;
+  }
+
+  async deleteTrack(t: Track): Promise<void> {
+    const sura = suraOfTrack(t.id);
+    if (sura) {
+      const m = this.findMoshaf(sura.moshaf);
+      if (m) await this.deleteSura(m, sura.sura);
+      return;
+    }
+    await Filesystem.deleteFile({ path: trackPath(t.id), directory: Directory.Data }).catch(() => {});
+    const rest = { ...this.savedTracks() };
+    delete rest[t.id];
+    this.savedTracks.set(rest);
+    await Preferences.set({ key: SAVED_KEY, value: JSON.stringify(rest) });
+  }
+
+  private async fetchTrack(t: Track): Promise<boolean> {
+    this.trackDownload.set({ id: t.id, progress: 0 });
+    const path = trackPath(t.id);
+    const partial = path + '.part';
+    const listener = await Filesystem.addListener('progress', (p) => {
+      if (p.url === t.url && p.contentLength > 0) this.trackDownload.set({ id: t.id, progress: p.bytes / p.contentLength });
+    });
+    try {
+      await retry(() => downloadFile({ url: t.url, path: partial, directory: Directory.Data, recursive: true, progress: true }), DOWNLOAD_RETRY.tries, DOWNLOAD_RETRY.waitMs);
+      await Filesystem.rename({ from: partial, to: path, directory: Directory.Data });
+      this.savedTracks.update((saved) => ({ ...saved, [t.id]: t }));
+      await Preferences.set({ key: SAVED_KEY, value: JSON.stringify(this.savedTracks()) });
+      return true;
+    } catch {
+      await Filesystem.deleteFile({ path: partial, directory: Directory.Data }).catch(() => {});
+      return false;
+    } finally {
+      await listener.remove();
+      this.trackDownload.set(null);
+    }
+  }
+
+  private findMoshaf(id: number): Moshaf | undefined {
+    for (const r of this.catalog.reciters()) {
+      const m = r.moshaf.find((x) => x.id === id);
+      if (m) return m;
+    }
+    return undefined;
+  }
+
   // ---- Playback --------------------------------------------------------------------------------
+
+  /** A sura of a recording as a track (for playlists, likes and the queue). */
+  suraTrack(reciter: FullReciter, moshaf: Moshaf, sura: number): Track {
+    return {
+      id: `sura:${moshaf.id}:${sura}`,
+      title: this.quran.ready() ? this.quran.sura(sura).name : String(sura),
+      artist: this.catalog.reciterName(reciter),
+      album: this.catalog.moshafName(moshaf),
+      url: moshaf.server + suraFile(sura),
+      art: 'reciter:' + reciter.id,
+    };
+  }
+
+  radioTrack(radio: Radio): Track {
+    return { id: 'radio:' + radio.id, title: this.catalog.radioName(radio), artist: 'mp3quran.net', url: radio.url, art: 'radio', live: true };
+  }
+
+  /** Where [t] plays from: the phone when saved, else its https address. */
+  private async trackSource(t: Track): Promise<string> {
+    const local = await this.localUri(t);
+    return local ? Capacitor.convertFileSrc(local) : t.url;
+  }
+
+  private async localUri(t: Track): Promise<string | null> {
+    if (!this.canDownload || t.live) return null;
+    const sura = suraOfTrack(t.id);
+    const path = sura ? `listen/${sura.moshaf}/${suraFile(sura.sura)}` : this.savedTracks()[t.id] ? trackPath(t.id) : null;
+    if (!path) return null;
+    try {
+      await Filesystem.stat({ path, directory: Directory.Data });
+      return (await Filesystem.getUri({ path, directory: Directory.Data })).uri;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The native queue: saved tracks from the phone, the others streamed. */
+  private async trackItems(tracks: Track[]): Promise<QuranAudioItem[]> {
+    const uris = await Promise.all(tracks.map((t) => (this.isSaved(t) ? this.localUri(t) : Promise.resolve(null))));
+    return tracks.map((t, i) => ({ url: uris[i] ?? t.url, title: t.title, artist: t.artist, album: t.album ?? 'الأُنس بالله', group: `${i}|${t.id}` }));
+  }
 
   private saveLast(reciter: FullReciter, moshaf: Moshaf, sura: number): void {
     void Preferences.set({ key: LAST_KEY, value: JSON.stringify({ reciter: reciter.id, moshaf: moshaf.id, sura }) });
@@ -362,7 +660,8 @@ export class AudioPlayerService {
     }));
   }
 
-  private async startNative(items: QuranAudioItem[], index: number, live: boolean): Promise<void> {
+  private async startNative(items: QuranAudioItem[], index: number, live: boolean, position = 0): Promise<void> {
+    this.nativeItems = items;
     this.focus.claim('listen', () => this.stop());
     this.error.set(false);
     this.loading.set(true);
@@ -371,7 +670,7 @@ export class AudioPlayerService {
     this.duration.set(0);
     this.pendingGroup = items[index].group;
     try {
-      await this.nativePlayer.play({ session: 'listen', items, index, repeat: !live && this.repeatSura() ? 'one' : 'off', speed: 1, live });
+      await this.nativePlayer.play({ session: 'listen', items, index, position: position || undefined, repeat: live ? 'off' : this.repeat(), speed: live ? 1 : this.speed(), live });
     } catch {
       this.fail();
     }
@@ -399,6 +698,10 @@ export class AudioPlayerService {
     this.position.set(s.position);
     this.duration.set(s.duration);
     this.sleepAt.set(s.sleepAt || null);
+    if (now.kind === 'tracks') {
+      if (s.index !== now.index && now.tracks[s.index]) this.now.set({ ...now, index: s.index });
+      return;
+    }
     const sura = Number(s.group);
     if (now.kind === 'sura' && sura && sura !== now.sura) {
       this.now.set({ ...now, sura });
@@ -424,6 +727,7 @@ export class AudioPlayerService {
     const now = this.now();
     if (now?.kind === 'radio') return this.playRadio(now.radio);
     if (now?.kind === 'sura') return this.playSura(now.reciter, now.moshaf, now.sura);
+    if (now?.kind === 'tracks') return this.playAt(now.index);
     return Promise.resolve();
   }
 
@@ -438,6 +742,7 @@ export class AudioPlayerService {
     const audio = new Audio();
     audio.preload = 'auto';
     audio.src = src;
+    if (this.now()?.kind !== 'radio') audio.playbackRate = this.speed();
     const live = () => token === this.token;
     audio.onplaying = () => live() && (this.loading.set(false), this.playing.set(true));
     audio.onpause = () => live() && this.playing.set(false);
@@ -474,13 +779,20 @@ export class AudioPlayerService {
 
   private ended(): void {
     const now = this.now();
+    if (now?.kind === 'tracks') {
+      if (this.repeat() === 'one') void this.playAt(now.index);
+      else if (this.hasStep(1)) this.step(1);
+      else this.stop();
+      return;
+    }
     if (now?.kind !== 'sura') {
       // A radio stream that closed: reconnect.
       void this.restart();
       return;
     }
-    if (this.repeatSura()) void this.playSura(now.reciter, now.moshaf, now.sura);
+    if (this.repeat() === 'one') void this.playSura(now.reciter, now.moshaf, now.sura);
     else if (this.hasStep(1)) this.step(1);
+    else if (this.repeat() === 'all') void this.playAt(0);
     else this.stop();
   }
 
@@ -506,17 +818,15 @@ export class AudioPlayerService {
     const now = this.now();
     if (!now) return;
     const ms = navigator.mediaSession;
-    ms.metadata =
-      now.kind === 'radio'
-        ? new MediaMetadata({ title: this.catalog.radioName(now.radio), album: 'الأُنس بالله' })
-        : new MediaMetadata({ title: this.quran.ready() ? this.quran.sura(now.sura).name : String(now.sura), artist: this.catalog.reciterName(now.reciter), album: this.catalog.moshafName(now.moshaf) });
+    const t = this.current();
+    ms.metadata = new MediaMetadata({ title: t?.title ?? '', artist: t?.live ? undefined : t?.artist, album: t?.album ?? 'الأُنس بالله' });
     ms.setActionHandler('play', () => this.toggle());
     ms.setActionHandler('pause', () => this.toggle());
     ms.setActionHandler('stop', () => this.stop());
-    const sura = now.kind === 'sura';
-    ms.setActionHandler('nexttrack', sura ? () => this.step(1) : null);
-    ms.setActionHandler('previoustrack', sura ? () => this.step(-1) : null);
-    ms.setActionHandler('seekto', sura ? (d) => this.seek(d.seekTime ?? 0) : null);
+    const list = now.kind !== 'radio';
+    ms.setActionHandler('nexttrack', list ? () => this.step(1) : null);
+    ms.setActionHandler('previoustrack', list ? () => this.step(-1) : null);
+    ms.setActionHandler('seekto', list ? (d) => this.seek(d.seekTime ?? 0) : null);
   }
 }
 

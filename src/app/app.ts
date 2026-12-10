@@ -4,14 +4,16 @@ import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { IonApp, IonRouterOutlet, NavController, Platform, ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
+import { MiniPlayerComponent } from './shared/audio/mini-player.component';
 
 /** Window for the second back press that exits from Home. */
 const EXIT_WINDOW_MS = 2000;
 
 @Component({
   selector: 'app-root',
-  imports: [IonApp, IonRouterOutlet],
-  template: `<ion-app><ion-router-outlet /></ion-app>`,
+  imports: [IonApp, IonRouterOutlet, MiniPlayerComponent],
+  // The mini player docks above every page while something plays.
+  template: `<ion-app><ion-router-outlet />@defer (on idle) {<app-mini-player />}</ion-app>`,
 })
 export class App {
   private readonly outlet = viewChild(IonRouterOutlet);

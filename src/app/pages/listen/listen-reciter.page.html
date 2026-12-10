@@ -109,6 +109,9 @@
               </button>
             }
           }
+          <button type="button" class="fav" (click)="more(s.index)" [attr.aria-label]="('audio.more' | translate) + ': ' + s.name">
+            <ion-icon name="ellipsis-vertical" aria-hidden="true" />
+          </button>
         </div>
       } @empty {
         <p class="empty">{{ 'listen.noResults' | translate }}</p>
@@ -118,8 +121,3 @@
   }
 </ion-content>
 
-@if (player.now()) {
-  <ion-footer>
-    <app-listen-player />
-  </ion-footer>
-}

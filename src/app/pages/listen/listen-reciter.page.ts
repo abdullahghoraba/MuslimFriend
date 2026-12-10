@@ -1,7 +1,7 @@
 import { ReciterAvatarComponent } from '../../shared/reciter-avatar.component';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import {
-  AlertController, IonBackButton, IonButton, IonButtons, IonContent, IonFooter, IonHeader, IonIcon, IonProgressBar, IonSearchbar,
+  AlertController, IonBackButton, IonButton, IonButtons, IonContent, IonHeader, IonIcon, IonProgressBar, IonSearchbar,
   IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar, ToastController,
 } from '@ionic/angular';
 import { SelectTextsDirective } from '../../shared/select-texts.directive';
@@ -10,14 +10,14 @@ import { AudioCatalogService, Moshaf } from '../../core/audio/audio-catalog.serv
 import { AudioPlayerService } from '../../core/audio/audio-player.service';
 import { QuranService } from '../../core/quran/quran.service';
 import { intlLocale } from '../../core/models';
-import { ListenPlayerComponent } from './listen-player.component';
+import { TrackActionsService } from '../../shared/audio/track-actions.service';
 
 /** One reciter: choose the recording (riwayah), then play or download any sura. */
 @Component({
   selector: 'app-listen-reciter',
   imports: [ReciterAvatarComponent,
-    TranslatePipe, ListenPlayerComponent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton, IonContent,
-    IonFooter, IonIcon, IonProgressBar, IonSearchbar, IonSelect, SelectTextsDirective, IonSelectOption, IonSpinner,
+    TranslatePipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton, IonContent,
+    IonIcon, IonProgressBar, IonSearchbar, IonSelect, SelectTextsDirective, IonSelectOption, IonSpinner,
   ],
   templateUrl: './listen-reciter.page.html',
   styleUrl: './listen.page.scss',
@@ -34,6 +34,7 @@ export class ListenReciterPage {
   private readonly toasts = inject(ToastController);
   private readonly alerts = inject(AlertController);
   private readonly translate = inject(TranslateService);
+  private readonly actions = inject(TrackActionsService);
 
   readonly failed = signal(false);
   readonly query = signal('');
@@ -95,6 +96,13 @@ export class ListenReciterPage {
     if (first) this.play(first.index);
   }
 
+  /** The sura's menu: play online, like, add to a playlist, download... */
+  more(sura: number): void {
+    const r = this.reciter(), m = this.moshaf();
+    if (!r || !m) return;
+    void this.actions.open(this.player.suraTrack(r, m, sura), { onArtist: true, play: () => void this.player.playSura(r, m, sura) });
+  }
+
   suraLabel(index: number): string {
     const s = this.quran.sura(index);
     return this.catalog.lang() === 'ar' ? s.name : s.tname;
@@ -126,11 +134,14 @@ export class ListenReciterPage {
       message: bytes ? t('listen.downloadAllText', { count, size: this.size(bytes) }) : t('listen.downloadAllTextNoSize', { count }),
       buttons: [
         { text: t('common.cancel'), role: 'cancel' },
+        { text: t('audio.listenOnline'), role: 'online' },
         { text: t('listen.download'), role: 'confirm' },
       ],
     });
     await alert.present();
-    if ((await alert.onDidDismiss()).role !== 'confirm') return;
+    const { role } = await alert.onDidDismiss();
+    if (role === 'online') this.playAll();
+    if (role !== 'confirm') return;
     const result = await this.player.downloadAll(m, suras);
     const message =
       result.stopped === 'failing' ? 'listen.downloadsStopped'

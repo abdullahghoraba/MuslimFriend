@@ -88,6 +88,11 @@ export const routes: Routes = [
   { path: 'qada', loadComponent: () => import('./pages/qada/qada.page').then((m) => m.QadaPage) },
   { path: 'athan', loadComponent: () => import('./pages/athan/athan.page').then(m => m.AthanPage) },
   // Listen to the Quran: full-sura reciters and live radios (mp3quran.net).
+  { path: 'audio', loadComponent: () => import('./pages/audio/audio.page').then((m) => m.AudioPage) },
+  { path: 'audio/playlists', loadComponent: () => import('./pages/audio/playlists.page').then((m) => m.PlaylistsPage) },
+  { path: 'audio/artist/:id', data: { mode: 'artist' }, loadComponent: () => import('./pages/audio/audio-list.page').then((m) => m.AudioListPage) },
+  { path: 'audio/list/:id', loadComponent: () => import('./pages/audio/audio-list.page').then((m) => m.AudioListPage) },
+  { path: 'player', loadComponent: () => import('./pages/audio/player.page').then((m) => m.PlayerPage) },
   { path: 'listen', loadComponent: () => import('./pages/listen/listen.page').then((m) => m.ListenPage) },
   // Other printed mushafs (Shamarly page images) and the riwayat (Warsh, Qalun...): /mushaf-edition/warsh/1
   { path: 'mushaf-edition/:edition/:page', loadComponent: () => import('./pages/mushaf-edition/mushaf-edition.page').then((m) => m.MushafEditionPage) },

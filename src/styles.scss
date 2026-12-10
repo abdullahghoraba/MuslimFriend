@@ -251,3 +251,10 @@ ion-segment-button ion-label {
   text-overflow: clip !important;
   line-height: 1.3;
 }
+
+// While the mini player is docked (shared/audio/mini-player.component.ts), every page's content scrolls clear of it.
+body.has-mini-player ion-content::part(scroll)::after {
+  content: '';
+  display: block;
+  height: 72px;
+}

@@ -1,0 +1,136 @@
+// Shared by the audio pages (hub, artist, list).
+main {
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 4px 12px calc(16px + var(--ion-safe-area-bottom, 0px));
+}
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 16px; color: var(--app-muted); text-align: center; }
+
+.card {
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 4px 8px;
+  font-size: 1.02rem;
+  font-weight: 700;
+
+  small { font-weight: 400; color: var(--app-muted); font-size: 0.8rem; }
+}
+
+.hint { margin: 4px 4px 10px; color: var(--app-muted); font-size: 0.82rem; }
+
+.source { margin: 20px 4px 4px; color: var(--app-muted); font-size: 0.75rem; text-align: center; }
+
+// A horizontal row of cards (artists, playlists), scrolled sideways.
+.shelf {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 4px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.tile {
+  flex: 0 0 auto;
+  width: 128px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ion-text-color);
+  font: inherit;
+  text-align: start;
+  scroll-snap-align: start;
+
+  app-track-art { --art-size: 128px; --art-radius: 14px; }
+  strong { font-size: 0.88rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  small { color: var(--app-muted); font-size: 0.75rem; }
+}
+
+// Liked, playlists, downloads, recent: a 2×2 grid.
+.mine {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    color: var(--ion-text-color);
+    font: inherit;
+    text-align: start;
+    min-width: 0;
+  }
+
+  app-track-art { --art-size: 40px; --art-radius: 8px; }
+  span { display: flex; flex-direction: column; min-width: 0; }
+  strong { font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { color: var(--app-muted); font-size: 0.75rem; }
+}
+
+.quran {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 6px;
+    color: var(--ion-text-color);
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  ion-icon { font-size: 1.6rem; color: var(--ion-color-primary); }
+}
+
+// The head of an artist or list page.
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 4px 12px;
+
+  app-track-art { --art-size: 104px; --art-radius: 16px; }
+  .meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  h1 { margin: 0; font-size: 1.3rem; line-height: 1.35; }
+  small { color: var(--app-muted); font-size: 0.82rem; }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px 12px;
+
+  ion-button { margin: 0; }
+  .grow { flex: 1; }
+}
+
+.downloads {
+  padding: 10px 12px;
+  margin: 0 0 12px;
+
+  p { margin: 0 0 6px; font-size: 0.85rem; }
+}
+
+ion-searchbar { padding-inline: 0; }

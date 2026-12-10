@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 import { Capacitor } from '@capacitor/core';
 import { NativeAudio, QuranAudioState } from '../../native/quran-audio';
 import { AudioPlayerService, DOWNLOAD_RETRY } from './audio-player.service';
+import { Track } from './track';
 import { AudioCatalogService, FullReciter, Moshaf } from './audio-catalog.service';
 import { RecitationService } from '../quran/recitation.service';
 import { QuranService } from '../quran/quran.service';
@@ -41,6 +42,10 @@ vi.mock('@capacitor/filesystem', () => ({
       return { files };
     }),
     getUri: vi.fn(async ({ path }: { path: string }) => ({ uri: 'file:///data/' + path })),
+    stat: vi.fn(async ({ path }: { path: string }) => {
+      if (!disk.files.has(path)) throw new Error('none');
+      return {};
+    }),
     addListener: vi.fn(async () => ({ remove: async () => {} })),
     downloadFile: vi.fn(async ({ url, path }: { url: string; path: string }) => {
       const sura = Number(/(\d{3})\.mp3$/.exec(url)![1]);
@@ -206,5 +211,90 @@ describe('downloading a whole recording', () => {
     expect(player.isDownloaded(moshaf, 3)).toBe(false);
     await player.deleteAll(moshaf);
     expect(player.downloaded()[moshaf.id]).toEqual([]);
+  });
+});
+
+describe('lists of tracks (ibtihalat, anasheed, playlists)', () => {
+  let nativePlatform: { mockRestore(): void };
+  afterEach(() => nativePlatform.mockRestore());
+  beforeEach(() => {
+    native.listeners.length = 0;
+    nativePlatform = vi.spyOn(Capacitor, 'isNativePlatform').mockReturnValue(true);
+    disk.files = new Set();
+    disk.failures.clear();
+    disk.onDownload = () => {};
+    Object.values(native.plugin).forEach((f) => f.mockClear());
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: QuranService, useValue: quran },
+        { provide: AudioCatalogService, useValue: catalog },
+        { provide: NativeAudio, useValue: { enabled: true, player: native.plugin } },
+      ],
+    });
+  });
+
+  const track = (n: number): Track => ({ id: 'ia:item/' + n, title: 'T' + n, artist: 'A', url: `https://archive.org/download/item/${String(n).padStart(3, '0')}.mp3` });
+  const list = [1, 2, 3, 4, 5].map(track);
+  const sent = () => native.plugin.play.mock.calls.at(-1)![0] as { items: { url: string; group: string; title: string }[]; index: number; repeat: string; position?: number };
+
+  it('queues the list from the tapped track and follows the native player along it', async () => {
+    const player = TestBed.inject(AudioPlayerService);
+    await player.playTracks(list, 2);
+    expect(sent()).toMatchObject({ index: 2, repeat: 'off' });
+    expect(sent().items.map((i) => i.title)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5']);
+    expect(player.current()?.id).toBe('ia:item/3');
+    emit({ group: sent().items[2].group, index: 2 });
+    emit({ group: sent().items[3].group, index: 3 });
+    expect(player.current()?.id).toBe('ia:item/4');
+    expect(player.upNext().index).toBe(3);
+  });
+
+  it('shuffles the rest but keeps the current track playing where it is', async () => {
+    const player = TestBed.inject(AudioPlayerService);
+    await player.playTracks(list, 1);
+    player.position.set(42);
+    await player.toggleShuffle();
+    expect(player.current()?.id).toBe('ia:item/2');
+    const now = player.now() as { tracks: Track[]; index: number };
+    expect(now.tracks[now.index].id).toBe('ia:item/2');
+    expect(new Set(now.tracks.map((t) => t.id))).toEqual(new Set(list.map((t) => t.id)));
+    expect(sent().position).toBe(42);
+    await player.toggleShuffle();
+    expect((player.now() as { tracks: Track[] }).tracks.map((t) => t.id)).toEqual(list.map((t) => t.id));
+  });
+
+  it('repeats off → all → one, wrapping at the end of the list only with «repeat all»', async () => {
+    const player = TestBed.inject(AudioPlayerService);
+    await player.playTracks(list, 4);
+    expect(player.hasStep(1)).toBe(false);
+    player.cycleRepeat();
+    expect(player.repeat()).toBe('all');
+    expect(native.plugin.setRepeat).toHaveBeenLastCalledWith({ repeat: 'all' });
+    expect(player.hasStep(1)).toBe(true);
+    player.cycleRepeat();
+    expect(native.plugin.setRepeat).toHaveBeenLastCalledWith({ repeat: 'one' });
+    player.cycleRepeat();
+    expect(player.repeat()).toBe('off');
+  });
+
+  it('plays a track next or at the end of the queue', async () => {
+    const player = TestBed.inject(AudioPlayerService);
+    await player.playTracks(list.slice(0, 3), 0);
+    await player.enqueue(track(9), true);
+    await player.enqueue(track(8), false);
+    expect(player.upNext().tracks.map((t) => t.title)).toEqual(['T1', 'T9', 'T2', 'T3', 'T8']);
+  });
+
+  it('downloads a track to the phone, then plays it from there', async () => {
+    const player = TestBed.inject(AudioPlayerService);
+    expect(await player.downloadTrack(list[0])).toBe(true);
+    expect(player.isSaved(list[0])).toBe(true);
+    expect([...disk.files].every((f) => f.startsWith('library/') && f.endsWith('.mp3') && !f.endsWith('.part'))).toBe(true);
+    await player.playTracks(list, 0);
+    expect(sent().items[0].url).toMatch(/^file:\/\/\/data\/library\/[0-9a-f]{16}\.mp3$/);
+    expect(sent().items[1].url).toBe(list[1].url);
+    await player.deleteTrack(list[0]);
+    expect(player.isSaved(list[0])).toBe(false);
+    expect(disk.files.size).toBe(0);
   });
 });
