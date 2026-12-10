@@ -3,7 +3,7 @@
 // (App bundle explorer → Downloads → ReTrace mapping) if readable Java crash traces are wanted.
 // Usage: node scripts/slim-bundle.mjs   (after npm run release)
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,6 +43,22 @@ try {
   console.error(String(e.stdout ?? '') + String(e.stderr ?? ''));
   process.exit(1);
 }
+
+// Write the signed bundle again with 7-Zip's strongest deflate (about 4% smaller; the same bytes inside), in the same
+// entry order. After signing, because jarsigner compresses every entry again itself; the signature covers the
+// contents, not how they are compressed (checked below). A fresh archive, because 7-Zip keeps an entry's old
+// compressed data when the file looks unchanged.
+const listing = execFileSync(sevenZip, ['l', '-slt', out], { encoding: 'utf8', maxBuffer: 64 << 20 });
+const entries = [...listing.matchAll(/^Path = (.+)\r?\n(?:.+\r?\n)*?Size = \d+/gm)].map(([, path]) => path.trim());
+const work = resolve(root, 'release/slim-work');
+const list = resolve(root, 'release/slim-list.txt');
+rmSync(work, { recursive: true, force: true });
+execFileSync(sevenZip, ['x', out, `-o${work}`, '-y'], { stdio: 'ignore' });
+writeFileSync(list, entries.join('\n'));
+rmSync(out);
+execFileSync(sevenZip, ['a', '-tzip', '-mm=Deflate', '-mx=9', '-mfb=258', '-mpass=15', '-mtc=off', '-mcu=on', out, `@${list}`], { cwd: work, stdio: 'ignore' });
+rmSync(work, { recursive: true, force: true });
+rmSync(list);
 
 const verify = execFileSync(jarsigner, ['-verify', out], { encoding: 'utf8' });
 if (!/jar verified/.test(verify)) throw new Error('signature check failed');
