@@ -7,6 +7,7 @@ import { AudioFocusService } from './audio-focus.service';
 import { QuranService } from '../quran/quran.service';
 import { NativeAudio, QuranAudioItem, QuranAudioState } from '../../native/quran-audio';
 import { retry } from '../util/net';
+import { downloadFile } from '../util/files';
 
 /** A sura file's attempts, and the wait before the second (doubled after); an object so tests can shorten the wait. */
 export const DOWNLOAD_RETRY = { tries: 3, waitMs: 1500 };
@@ -319,7 +320,7 @@ export class AudioPlayerService {
     });
     try {
       // Tried again on a dropped connection (a sura is several megabytes: a weak signal often cuts one off).
-      await retry(() => Filesystem.downloadFile({ url, path: partial, directory: Directory.Data, recursive: true, progress: true }), DOWNLOAD_RETRY.tries, DOWNLOAD_RETRY.waitMs);
+      await retry(() => downloadFile({ url, path: partial, directory: Directory.Data, recursive: true, progress: true }), DOWNLOAD_RETRY.tries, DOWNLOAD_RETRY.waitMs);
       // Renamed only once complete, so a cut-off download is never played as a whole sura.
       await Filesystem.rename({ from: partial, to: `${folder(m)}/${suraFile(sura)}`, directory: Directory.Data });
       this.downloaded.update((d) => ({ ...d, [m.id]: [...new Set([...(d[m.id] ?? []), sura])] }));

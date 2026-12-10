@@ -8,6 +8,7 @@ import { AyahRef } from './quran-utils';
 import { MadinahLinesData, MushafLayout, madinahLayout, shamarlyLayout } from './mushaf-layout';
 import { MadinahQcfData, MadinahQpcData, QCF_SURAH_NAMES_FAMILY, QCF_SURAH_NAMES_URL, qcfFamily, qpcAyahTexts } from './madinah-page';
 import { fetchRetry, retry } from '../util/net';
+import { downloadFile } from '../util/files';
 
 /**
  * Mushaf editions:
@@ -216,8 +217,8 @@ export class MushafEditionsService {
             const p = todo[next++];
             const path = `${DIR}/shamarly/${pad(p)}.png`;
             // Each page tried on both servers, and again after a pause (a long download meets a weak moment).
-            await retry(() => Filesystem.downloadFile({ url: `${base}/${pad(p)}.png`, path, directory: Directory.Data, recursive: true })
-              .catch(() => Filesystem.downloadFile({ url: shamarlyUrl(p), path, directory: Directory.Data, recursive: true })), 3, 1500);
+            await retry(() => downloadFile({ url: `${base}/${pad(p)}.png`, path, directory: Directory.Data, recursive: true })
+              .catch(() => downloadFile({ url: shamarlyUrl(p), path, directory: Directory.Data, recursive: true })), 3, 1500);
             this.shamarlyPages.add(p);
             this.progress.set({ id, done: this.shamarlyPages.size / map.pages });
           }
